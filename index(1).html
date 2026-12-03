@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ledger of Port Pixel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: noir harbor at midnight, playful but tense; short lines like a detective's notebook.
+IDEA: a pocket game cartridge: the map is a lantern-lit pixel diorama, the Analyst's screen is a brass field kit.
+PICTURE: the tile map itself, lit by lamps and a sweeping lighthouse beam; the Cipher Wheel as a real rotating disc.
+COLOUR and TYPE: deep harbor navy ground, lamp gold accent, paper cream for notes, rust red for danger. Press Start 2P titles, Nunito body for smooth reading, JetBrains Mono for coded text.
+LAYOUT: game screen on top with a slim status bar; dialogs sit inside the game frame like Pokemon text boxes; Analyst gets tabs.
+*/
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141d31;--panel2:#1b2640;--ink:#e9e2cf;--dim:#9aa6bf;--gold:#f2c66d;--rust:#d9573b;--sea:#2d6b8f;--ok:#7fd1a8;--line:#2b3754}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.45 "Nunito",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.px{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;letter-spacing:0}
+h1{font-size:clamp(20px,3.4vw,34px);line-height:1.35;margin:0;color:var(--gold);text-wrap:balance}
+h2{font-size:15px;line-height:1.5;margin:0 0 12px;color:var(--gold)}
+h3{font-size:12px;line-height:1.5;margin:0 0 8px;color:var(--gold)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{font-weight:700;background:var(--panel2);border:3px solid var(--ink);color:var(--ink);padding:6px 14px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 #000}
+button:hover{background:#26345a}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button.gold{background:var(--gold);color:#1a1420;border-color:#1a1420}
+button.ghost{background:transparent;border-color:var(--line);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea,select{background:#0a0f1c;border:3px solid var(--line);padding:6px 10px;min-height:44px;font-size:18px;width:100%}
+textarea{resize:vertical;min-height:110px;text-transform:uppercase}
+label{display:block;color:var(--dim);margin:10px 0 4px}
+.hide{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:3px solid var(--line);padding:16px;box-shadow:4px 4px 0 #000}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--dim)}
+.err{color:var(--rust);min-height:24px}
+.okc{color:var(--ok)}
+/* title */
+#title .hero{position:relative;height:clamp(220px,30vw,290px);overflow:hidden;border:3px solid var(--line);background:#060b18;margin-bottom:16px}
+#title .hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#title .hero .beamg{transform-box:view-box;animation:sweep 7s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-13deg)}to{transform:rotate(5deg)}}
+#title .hero .waves{animation:waves 4s linear infinite}
+@keyframes waves{from{transform:translateX(0)}to{transform:translateX(-48px)}}
+#title .hero .fog{animation:fog 40s linear infinite}
+@keyframes fog{from{transform:translateX(-200px)}to{transform:translateX(1000px)}}
+#title .hero .lampglow{animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.75}to{opacity:1}}
+#title .hero h1{position:absolute;left:20px;top:22px;max-width:58%;text-shadow:0 3px 0 #000,0 0 18px #060b18}
+#title .hero p{position:absolute;left:20px;bottom:10px;margin:0;color:#c9d2e6;text-shadow:0 2px 0 #000}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}}
+.role{text-align:left;padding:14px;min-height:120px}
+.role{font-weight:600}
+.role b{font-family:"Press Start 2P";font-size:13px;color:var(--gold);display:block;margin-bottom:8px}
+/* detective */
+.hud{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:3px solid var(--line);border-bottom:0;padding:6px 10px}
+.hud .obj{flex:1 1 300px;color:var(--ink)}
+.hud .obj span{color:var(--gold)}
+.hud .time{font-family:"Press Start 2P";font-size:12px;color:var(--gold);white-space:nowrap}
+.hud button{min-height:38px;padding:2px 10px;font-size:16px;font-weight:700}
+.stage{position:relative;border:3px solid var(--line);background:#000;aspect-ratio:3/2;width:100%}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.dlg{position:absolute;left:2%;right:2%;bottom:3%;background:#f4efe1;color:#1a1420;border:4px solid #1a1420;box-shadow:0 0 0 4px #f4efe1,0 0 0 8px #1a1420;padding:12px 18px 16px;font-size:clamp(16px,2.1vw,21px);line-height:1.4;font-weight:600;min-height:22%;cursor:pointer}
+.dlg .who{font-family:"Press Start 2P";font-size:11px;color:#8a2b2b;margin-bottom:6px}
+.dlg .more{position:absolute;right:12px;bottom:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.dlg .ch{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dlg .ch button{background:#1a1420;color:#f4efe1;border-color:#1a1420;font-size:16px;font-weight:700}
+.dlg.thought{background:#ece6f7;box-shadow:0 0 0 4px #ece6f7,0 0 0 8px #1a1420}
+.dlg.thought .who{color:#5b3a8a}
+.dlg.thought .txt{font-style:italic;color:#3a2a5a}
+.cipher{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:clamp(17px,2.3vw,25px);letter-spacing:.1em;font-style:normal;background:#e7dfc8;border:2px dashed #8a7a5a;padding:6px 10px;margin:6px 0;word-break:break-word;color:#1a1420}
+.closeup{display:block;margin:6px auto;width:220px;height:150px;image-rendering:pixelated;border:3px solid #1a1420;background:#0b1220}
+.modal{position:fixed;inset:0;background:rgba(3,6,14,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal .card{width:min(720px,100%);max-height:94vh;overflow:auto}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.code{font-family:"Press Start 2P";font-size:clamp(16px,3vw,24px);color:var(--gold);background:#0a0f1c;border:3px dashed var(--gold);padding:14px;text-align:center;letter-spacing:.08em;margin:10px 0;word-break:break-all}
+.keys{color:var(--dim);font-size:15px;margin-top:6px}
+/* pier puzzle */
+.pier{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr);gap:8px;align-items:stretch;margin:10px 0}
+.bank{background:#1d2a20;border:3px solid #33503a;min-height:150px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bank.safe{background:#1c2638;border-color:#2e4466}
+.bank h3{width:100%;margin:0}
+.planks{background:repeating-linear-gradient(90deg,#5a3f28 0 14px,#2a1c12 14px 17px);border:3px solid #1a1420;display:flex;align-items:center;justify-content:center;font-size:30px}
+.smug{font-weight:700;min-width:78px;min-height:56px;padding:4px 8px;background:#2b2433;border:3px solid #9aa6bf;box-shadow:none}
+.smug.sel{background:var(--gold);color:#1a1420;border-color:#1a1420}
+.lantern{color:var(--gold);font-family:"Press Start 2P";font-size:11px;width:100%}
+.log{font-size:15px;color:var(--dim);max-height:90px;overflow:auto}
+/* analyst */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1a1420;border-color:#1a1420}
+.wheelbox{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:720px){.wheelbox{grid-template-columns:minmax(0,1fr)}}
+#wheel{width:100%;max-width:300px;aspect-ratio:1;display:block;margin:auto}
+#inner{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){#inner{transition:none}#title .hero .beamg,#title .hero .waves,#title .hero .fog,#title .hero .lampglow{animation:none}}
+.shiftctl{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:8px}
+.shiftctl .n{font-family:"Press Start 2P";font-size:22px;color:var(--gold);min-width:56px;text-align:center}
+.map{overflow-x:auto;margin:10px 0}
+.map table{border-collapse:collapse;font-size:15px;font-family:"JetBrains Mono",monospace}
+.map td{border:1px solid var(--line);width:28px;text-align:center;padding:1px 0}
+.map tr:first-child td{color:var(--dim)}
+.map tr:last-child td{color:var(--gold)}
+.battery{display:flex;gap:4px;align-items:center}
+.pip{width:18px;height:26px;border:3px solid var(--ink);background:transparent}
+.pip.on{background:var(--ok)}
+.out{font-family:"JetBrains Mono",monospace;font-size:16px;min-height:80px;background:#0a0f1c;border:3px solid var(--line);padding:8px 10px;letter-spacing:.06em;word-break:break-word;white-space:pre-wrap}
+.bars{display:grid;gap:3px;margin-top:10px}
+.bar{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:8px;align-items:center}
+.bar i{display:block;height:18px;background:var(--sea);border:2px solid #000}
+.bar.top i{background:var(--gold)}
+.bar span:last-child{text-align:right}
+.doc{border-top:2px dashed var(--line);padding-top:10px;margin-top:10px}
+.hashbig{font-family:"Press Start 2P";font-size:clamp(22px,4vw,36px);color:var(--gold);background:#0a0f1c;border:3px solid var(--line);padding:14px;text-align:center;letter-spacing:.18em;margin-top:8px}
+.hist{display:grid;gap:4px;font-size:15px}
+.hist div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:2px 0}
+.hist b{font-family:"Press Start 2P";font-size:12px;color:var(--gold);align-self:center}
+.verdict{margin-top:10px;padding:10px 12px;border:3px solid var(--line);min-height:52px;white-space:pre-wrap;word-break:break-word}
+.verdict.ok{border-color:var(--ok);color:var(--ok)}.verdict.no{border-color:var(--rust);color:#f0a08c}
+.jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;align-items:end}
+.jug{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:3px solid var(--line);box-shadow:none;padding:8px}
+.jug.sel{border-color:var(--gold)}
+.jug .glass{width:64px;border:3px solid var(--ink);border-top:0;position:relative;background:#0a0f1c}
+.jug .ink{position:absolute;left:0;right:0;bottom:0;background:#3b4fa8}
+.keys2{white-space:pre;font-family:"JetBrains Mono",monospace;font-size:clamp(13px,1.9vw,19px);letter-spacing:0}
+.coins{display:grid;grid-template-columns:repeat(6,52px);justify-content:center;gap:10px;margin:10px 0}
+.coin{width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;font-size:17px;background:#c9a640;color:#1a1420;border:3px solid #1a1420;box-shadow:2px 2px 0 #000}
+.coin.L{background:#7fd1a8}.coin.R{background:#8fb2ff}
+.coin.out{opacity:.35}
+.pans{display:flex;gap:16px;justify-content:center;align-items:flex-end;margin:6px 0 2px;min-height:60px}
+.pan{min-width:120px;text-align:center;border-bottom:6px solid var(--ink);padding:4px 8px;transition:transform .4s}
+.pan.down{transform:translateY(14px)}.pan.up{transform:translateY(-14px)}
+.teach table{border-collapse:collapse;width:100%;font-size:14px}
+.teach td,.teach th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<section id="title" class="wrap">
+  <div class="hero"><svg id="heroSvg" viewBox="0 0 960 280" preserveAspectRatio="xMaxYMax slice" shape-rendering="crispEdges" aria-hidden="true"></svg>
+    <h1>The Ledger of Port Pixel</h1>
+    <p>A mystery in three cases</p>
+  </div>
+  <div id="resume" class="card hide" style="margin-bottom:14px">
+    <h2>Saved game on this computer</h2>
+    <p id="resumeTxt"></p>
+    <div class="row"><button class="gold" id="btnResume">Continue</button><button class="ghost" id="btnWipe">Start over</button></div>
+    <div id="wipeAsk" class="hide" style="margin-top:10px"><p class="err">This erases this computer's progress. Sure?</p><div class="row"><button id="btnWipeYes">Yes, erase</button><button class="ghost" id="btnWipeNo">Keep it</button></div></div>
+  </div>
+  <form id="startForm" class="card" autocomplete="off">
+    <h2>Detective agency sign-in</h2>
+    <p class="muted" style="margin:0">Both partners type the <b>same</b> team name and <b>both</b> names, on both computers.</p>
+    <div class="grid2">
+      <div><label for="fTeam">Team name</label><input id="fTeam" maxlength="24" required></div>
+      <div></div>
+      <div><label for="fS1">Student 1 (full name)</label><input id="fS1" maxlength="40" required></div>
+      <div><label for="fS2">Student 2 (full name)</label><input id="fS2" maxlength="40" required></div>
+    </div>
+    <p class="err" id="formErr"></p>
+    <h2 style="margin-top:6px">Pick your role for this level</h2>
+    <div class="roles">
+      <button type="submit" class="role" value="det"><b>Detective</b>Walk the docks, inspect everything, read coded notes aloud, and open the locks.</button>
+      <button type="submit" class="role" value="ana"><b>Analyst</b>Hold the Cipher Wheel and case files. Decode what your Detective reads to you.</button>
+    </div>
+    <p class="muted">One computer is the Detective, the other is the Analyst. Swap seats at the start of each new level.</p>
+  </form>
+  <div class="card" style="margin-top:14px">
+    <h2>Changed computers?</h2>
+    <p class="muted" style="margin-top:0">Detectives: pick up where your team left off with your latest progress code, or a save file. Analysts: just sign in again above and retype your level codes.</p>
+    <div class="row"><button class="gold" id="btnResumeCode">Resume with a progress code</button><button id="btnLoadFile">Load a save file</button><input type="file" id="loadFile" accept=".json,application/json" class="hide"></div>
+    <p class="err" id="loadErr"></p>
+  </div>
+  <p style="text-align:right"><button class="ghost" id="btnTeacher">Teacher</button></p>
+</section>
+
+<!-- DETECTIVE -->
+<section id="det" class="wrap hide">
+  <div class="hud">
+    <div class="obj"><span>Goal:</span> <b id="objTxt"></b></div>
+    <div class="time" id="timeTxt">00:00</div>
+    <div class="row"><button id="btnNotebook">Notebook</button><button id="btnCode">Progress code</button><button class="savefile hide" id="btnSaveDet">Save file</button></div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="768" height="512" aria-label="Game map of the Port Pixel docks"></canvas>
+    <div class="dlg hide" id="dlg" role="dialog" aria-live="polite"></div>
+  </div>
+  <p class="keys">Move: arrow keys or WASD. Inspect / talk / next: Space, E or Enter. Stand next to something and face it.</p>
+  <p style="text-align:right"><button class="ghost tbtn">Teacher</button></p>
+</section>
+
+<!-- ANALYST -->
+<section id="ana" class="wrap hide">
+  <div class="hud"><div class="obj"><span>Analyst</span> · <b id="anaTeam"></b></div><div class="row"><button class="savefile hide" id="btnSaveAna" style="min-height:38px;padding:2px 10px;font-size:16px">Save file</button><div class="battery" id="batt" title="Cipher Wheel charges"></div></div></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="tWheel" aria-selected="true">Cipher Wheel</button>
+    <button role="tab" data-t="tCount" aria-selected="false">Letter Counter</button>
+    <button role="tab" data-t="tHash" aria-selected="false" class="l2 hide">Hash Lens</button>
+    <button role="tab" data-t="tSig" aria-selected="false" class="l2 hide">Signatures</button>
+    <button role="tab" data-t="tLock" aria-selected="false" class="l2 hide">Key Lock</button>
+    <button role="tab" data-t="tBlock" aria-selected="false" class="l3 hide">Block Hasher</button>
+    <button role="tab" data-t="tFiles" aria-selected="false">Case Files</button>
+    <button role="tab" data-t="tHelp" aria-selected="false">How to play</button>
+  </div>
+  <div id="tWheel" class="card tab">
+    <div class="wheelbox">
+      <div>
+        <svg id="wheel" viewBox="-150 -150 300 300" aria-label="Caesar cipher wheel"></svg>
+        <div class="shiftctl"><button id="sDown" aria-label="Shift down">&lt;</button><span class="n" id="sNum">3</span><button id="sUp" aria-label="Shift up">&gt;</button></div>
+        <p class="muted" style="text-align:center;margin:4px 0">Outer ring = plain letter · inner ring = coded letter</p>
+      </div>
+      <div>
+        <label for="wIn">Text from your Detective</label>
+        <textarea id="wIn" spellcheck="false" placeholder="TYPE THE CODED TEXT HERE"></textarea>
+        <div class="row" style="margin-top:8px"><button class="gold" id="bDec">Decrypt (1 charge)</button><button id="bEnc">Encrypt (1 charge)</button></div>
+        <p class="muted" id="battTxt" style="margin:6px 0"></p>
+        <div class="out" id="wOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:14px">Free by hand: the shift table</h3>
+    <div class="map" id="mapTbl"></div>
+  </div>
+  <div id="tCount" class="card tab hide">
+    <label for="cIn">Paste or type text to count</label>
+    <textarea id="cIn" spellcheck="false"></textarea>
+    <p class="muted">Most common letters in English: E, T, A, O, I, N. Gold bars are the most common letters in your text.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div id="tHash" class="card tab hide">
+    <h2>Hash Lens</h2>
+    <p class="muted" style="margin-top:0">A hash is a fingerprint of text. Same text, same hash. Change one character and the hash changes completely. You cannot turn a hash back into the text. Capitals and extra spaces don't matter here; every other character does.</p>
+    <label for="hIn">Text to fingerprint</label>
+    <textarea id="hIn" spellcheck="false" placeholder="TYPE THE TEXT YOUR DETECTIVE READS"></textarea>
+    <div class="row" style="margin-top:8px"><button class="gold" id="hGo">Hash it</button><span class="muted">Short hash (first 6 characters):</span></div>
+    <div class="hashbig" id="hOut" aria-live="polite">------</div>
+    <p class="muted" id="hFull" style="word-break:break-all;margin:4px 0 0;font-size:13px;font-family:'JetBrains Mono',monospace"></p>
+    <h3 style="margin-top:12px">History</h3><div id="hHist" class="hist"><p class="muted">Hashes you make show up here so you can compare them.</p></div>
+  </div>
+  <div id="tSig" class="card tab hide">
+    <h2>Signature Checker</h2>
+    <p class="muted" style="margin-top:0">A signature is made with someone's PRIVATE key. Anyone can check it with their PUBLIC key. It only checks out if the message is exactly what was signed and the key pair matches.</p>
+    <label for="sMsg">Message (exact words)</label><textarea id="sMsg" spellcheck="false" style="min-height:80px"></textarea>
+    <div class="grid2"><div><label for="sSig">Signature (6 characters)</label><input id="sSig" maxlength="10" style="text-transform:uppercase"></div><div><label for="sKey">Public key to check with</label><input id="sKey" maxlength="20" style="text-transform:uppercase" placeholder="PK-..."></div></div>
+    <div class="row" style="margin-top:8px"><button class="gold" id="sGo">Check signature</button></div>
+    <div class="verdict" id="sOut" aria-live="polite"></div>
+  </div>
+  <div id="tLock" class="card tab hide">
+    <h2>Key Lock</h2>
+    <p class="muted" style="margin-top:0">Lock a secret with the receiver's PUBLIC key. Only their PRIVATE key can unlock it.</p>
+    <div class="row" role="radiogroup" aria-label="Mode"><button id="kModeU" class="gold">Unlock</button><button id="kModeL">Lock</button></div>
+    <label for="kIn" id="kInL">Sealed text</label><textarea id="kIn" spellcheck="false" style="text-transform:none"></textarea>
+    <label for="kKey" id="kKeyL">Private key</label><input id="kKey" maxlength="24" style="text-transform:uppercase" placeholder="SK-...">
+    <div class="row" style="margin-top:8px"><button class="gold" id="kGo">Unlock it</button></div>
+    <div class="verdict" id="kOut" aria-live="polite"></div>
+  </div>
+  <div id="tBlock" class="card tab hide">
+    <h2>Block Hasher</h2>
+    <p class="muted" style="margin-top:0">Each block's hash is made from three things together: its block number, its data, and the hash of the block before it. That last part is what chains the blocks: change one block and every hash after it stops matching.</p>
+    <div class="grid2"><div><label for="bNum">Block number</label><input id="bNum" inputmode="numeric" maxlength="3"></div><div><label for="bPrev">Previous block's hash</label><input id="bPrev" maxlength="10" style="text-transform:uppercase" placeholder="E.G. 000000"></div></div>
+    <label for="bData">Data</label><textarea id="bData" spellcheck="false" style="min-height:70px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="gold" id="bGo">Hash this block</button></div>
+    <div class="hashbig" id="bOut" aria-live="polite">------</div>
+    <h3 style="margin-top:12px">Your block checks</h3><div id="bHist" class="hist"><p class="muted">Blocks you hash show up here, so you can compare them with the hashes carved on the tablets.</p></div>
+  </div>
+  <div id="tFiles" class="card tab hide">
+    <h2>Evidence codes</h2>
+    <p class="muted" style="margin-top:0">Long documents are photographed by your Detective. Type the evidence code to load one here.</p>
+    <div class="row"><input id="evIn" style="flex:1 1 200px" placeholder="E.G. ABCD-12"><button class="gold" id="evGo">Load</button></div>
+    <p class="err" id="evErr"></p>
+    <div id="docs"></div>
+    <h2 style="margin-top:16px">Level codes</h2>
+    <div class="row"><input id="lvIn" style="flex:1 1 200px" placeholder="NEXT LEVEL CODE"><button id="lvGo">Unlock</button></div>
+    <p class="err" id="lvErr"></p>
+    <h2 style="margin-top:16px">Scratchpad</h2>
+    <textarea id="pad" style="text-transform:none" placeholder="Notes for your team"></textarea>
+  </div>
+  <div id="tHelp" class="card tab hide">
+    <h2>Analyst's field guide</h2>
+    <p>You can't see the map. Your Detective reads coded notes to you and tells you any clues about the key.</p>
+    <p>A Caesar cipher moves every letter forward by the same number (the shift). To decrypt, set the wheel to the shift and press Decrypt, or read the shift table by hand for free.</p>
+    <p>The wheel holds 5 charges and recharges one every 45 seconds, so don't press buttons at random. Think about the key first.</p>
+    <p>No key? Count the letters. The most common letter in English is usually E, but check the result reads as English.</p>
+    <p>Tell your Detective the decoded words. They type answers into the locks.</p>
+    <h3 style="margin-top:14px">Level 2 tools (unlock with the level code)</h3>
+    <p>Hash Lens: fingerprint any text and compare it with an official hash. Signatures: check who signed a message using a public key. Key Lock: open a sealed letter with the right private key.</p>
+    <h3 style="margin-top:14px">Level 3 tool</h3>
+    <p>Block Hasher: rebuild a block's hash from its number, data and previous hash. If the result is different from the hash carved on the tablet, that block was changed.</p>
+  </div>
+  <p style="text-align:right"><button class="ghost tbtn">Teacher</button></p>
+</section>
+
+<div id="modal" class="modal hide"><div class="card" id="mcard"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='portpixel_save_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}};
+let save=load();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const caesar=(s,k)=>s.toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+((k%26)+26))%26+65));
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0};
+const fmt=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
+/* ---------- sound: chiptune music + effects, all synthesized (no files) ---------- */
+const AU=(()=>{
+  const PK='portpixel_audio_v1';
+  let prefs={det:{music:true,sfx:true},ana:{music:false,sfx:true}};
+  try{const p=JSON.parse(localStorage.getItem(PK));if(p&&p.det&&p.ana)prefs=p}catch(e){}
+  let ctx=null,master,mus,fx,role='det',song=0,timer=null,next=0,step=0;
+  const savePrefs=()=>{try{localStorage.setItem(PK,JSON.stringify(prefs))}catch(e){}};
+  const n2f=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(base+(+m[3]+1)*12-69)/12)};
+  function init(){
+    if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    try{ctx=new AC()}catch(e){return false}
+    master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
+    mus=ctx.createGain();mus.gain.value=.16;mus.connect(master);
+    fx=ctx.createGain();fx.gain.value=.32;fx.connect(master);
+    return true;
+  }
+  function tone(f,t,d,{type='square',vol=.5,to=null,bus=fx,a=.005,r=.06}={}){
+    if(!ctx||!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,d-r));g.gain.linearRampToValueAtTime(0,t+d);
+    o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.02);
+  }
+  let nb=null;
+  function noise(t,d,vol,bus){if(!ctx)return;if(!nb){nb=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+    const s=ctx.createBufferSource(),g=ctx.createGain(),hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;s.buffer=nb;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(hp);hp.connect(g);g.connect(bus);s.start(t);s.stop(t+d+.02)}
+  const SFX={
+    blip:t=>tone(560+Math.random()*60,t,.025,{vol:.18,r:.01}),
+    think:t=>tone(380+Math.random()*30,t,.03,{type:'triangle',vol:.3,r:.015}),
+    item:t=>['E5','G5','C6'].forEach((n,i)=>tone(n2f(n),t+i*.07,.09,{vol:.35})),
+    unlock:t=>{['C5','E5','G5','C6'].forEach((n,i)=>tone(n2f(n),t+i*.06,.1,{vol:.32}));tone(n2f('G6'),t+.26,.18,{type:'triangle',vol:.3})},
+    buzz:t=>{tone(140,t,.22,{type:'sawtooth',vol:.22,to:90});tone(146,t,.22,{type:'square',vol:.12,to:95})},
+    wrong:t=>['E4','C4','A3'].forEach((n,i)=>tone(n2f(n),t+i*.12,.14,{vol:.3})),
+    hint:t=>{tone(700,t,.12,{type:'triangle',vol:.35,to:1100});tone(1000,t+.12,.2,{type:'triangle',vol:.3,to:640})},
+    win:t=>['C5','E5','G5','E5','C6'].forEach((n,i)=>tone(n2f(n),t+i*.09,i===4?.3:.1,{vol:.32})),
+    fanfare:t=>{const m=[['C5',.12],['C5',.12],['C5',.12],['C5',.36],['Ab4',.36],['Bb4',.36],['C5',.2],['Bb4',.1],['C5',.6]];let x=t;m.forEach(([n,d])=>{tone(n2f(n),x,d*.95,{vol:.32});tone(n2f(n)/2,x,d*.95,{type:'triangle',vol:.3});x+=d})},
+    tick:t=>tone(1400,t,.015,{vol:.15,r:.005}),
+    compute:t=>{for(let i=0;i<6;i++)tone(600+((i*7)%5)*180,t+i*.035,.03,{vol:.18,r:.01})},
+    step:t=>noise(t,.03,.05,fx),
+    click:t=>tone(900,t,.02,{vol:.15,r:.01})
+  };
+  function sfx(name){if(!prefs[role].sfx||!init()||!SFX[name])return;try{SFX[name](ctx.currentTime+.01)}catch(e){}}
+  /* songs: steps are 8th notes; '.' = rest; '-' = hold previous */
+  const S=(str)=>str.trim().split(/\s+/);
+  const SONGS={
+    1:{bpm:84,tracks:[
+      {type:'triangle',vol:.9,hold:1.9,notes:S('A2 . E3 . A2 . E3 . F2 . C3 . F2 . C3 . D2 . A2 . D2 . A2 . E2 . B2 . E2 . G#2 .')},
+      {type:'square',vol:.32,hold:.9,notes:S('E5 . D5 C5 B4 . A4 . C5 - - - A4 - - - D5 . F5 . E5 . D5 C5 B4 . G#4 . E4 - - - A4 . C5 . E5 . A5 . G5 - F5 E5 F5 . D5 . E5 - - - . . B4 . C5 . D5 . B4 - G#4 . A4 - - - . . . .')},
+      {perc:true,vol:.5,notes:S('. . x . . . x . . . x . . . x . . . x . . . x . . . x . . x x .')}]},
+    2:{bpm:132,beat:1,tracks:[
+      {type:'triangle',vol:.9,hold:.9,notes:S('D2 . . D2 . . G2 . . A2 . . D2 . . Bb1 . . G2 . . A2 . .')},
+      {type:'square',vol:.16,hold:.45,notes:S('. F3 F3 . A3 A3 . Bb3 Bb3 . C#4 C#4 . F3 F3 . D4 D4 . Bb3 Bb3 . E4 E4')},
+      {type:'square',vol:.3,hold:.95,notes:S('D5 - F5 E5 D5 C#5 D5 - Bb4 A4 - - F5 - A5 G5 F5 D5 E5 - G5 C#5 - -')}]},
+    3:{bpm:66,tracks:[
+      {type:'triangle',vol:.8,hold:7.8,notes:S('E2 . . . . . . . E2 . . . . . . . C2 . . . . . . . B1 . . . . . . .')},
+      {type:'square',vol:.2,hold:1.8,notes:S('E4 . F4 . E4 . . . B3 . . . C4 . B3 . . . G4 . F4 . E4 . . . . . D#4 . . .')},
+      {type:'triangle',vol:.35,hold:.4,notes:S('. . . . . . B5 . . . . . . . . . . . . . E6 . . . . . . . . . . .')}]}
+  };
+  function schedule(){
+    if(!ctx||!song)return;const sg=SONGS[song];const spb=60/sg.bpm/(sg.beat?1:2);
+    while(next<ctx.currentTime+.2){
+      sg.tracks.forEach(tr=>{const n=tr.notes[step%tr.notes.length];if(!n||n==='.'||n==='-')return;
+        if(tr.perc){noise(next,.04,.12*tr.vol,mus);return}
+        let len=1;while(tr.notes[(step+len)%tr.notes.length]==='-'&&len<16)len++;
+        tone(n2f(n),next,spb*Math.max(tr.hold,len*.95),{type:tr.type,vol:tr.vol*.5,bus:mus,a:.01,r:.08})});
+      next+=spb;step++;
+    }
+  }
+  function play(n){song=n;if(!prefs[role].music){stop();return}if(!init())return;step=0;next=ctx.currentTime+.1;if(!timer)timer=setInterval(schedule,40)}
+  function stop(){clearInterval(timer);timer=null}
+  return{
+    setRole(r){role=r},
+    sfx,play,stop,init,
+    get music(){return prefs[role].music},get sound(){return prefs[role].sfx},
+    toggleMusic(){prefs[role].music=!prefs[role].music;savePrefs();if(prefs[role].music){init();if(song)play(song)}else stop();return prefs[role].music},
+    toggleSfx(){prefs[role].sfx=!prefs[role].sfx;savePrefs();if(prefs[role].sfx)sfx('click');return prefs[role].sfx}
+  };
+})();
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>AU.init(),{once:false,passive:true}));
+function audioButtons(container){
+  const m=document.createElement('button'),f=document.createElement('button');
+  [m,f].forEach(b=>{b.className='ghost';b.style.cssText='min-height:38px;padding:2px 10px;font-size:15px;border-color:var(--line)'});
+  const lab=()=>{m.textContent='Music: '+(AU.music?'on':'off');f.textContent='Sound: '+(AU.sound?'on':'off');m.setAttribute('aria-pressed',AU.music);f.setAttribute('aria-pressed',AU.sound)};
+  m.onclick=()=>{AU.toggleMusic();lab()};f.onclick=()=>{AU.toggleSfx();lab()};lab();
+  container.prepend(f);container.prepend(m);
+}
+
+const SHA_K=(()=>{const k=[];let n=2;while(k.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){const c=Math.cbrt(n);k.push(Math.floor((c-Math.floor(c))*4294967296)>>>0)}n++}return k})();
+function sha256(str){const by=new TextEncoder().encode(str),l=by.length,P=new Uint8Array(((l+9+63)>>6)<<6);P.set(by);P[l]=0x80;const dv=new DataView(P.buffer);dv.setUint32(P.length-4,(l*8)>>>0);dv.setUint32(P.length-8,Math.floor(l*8/4294967296));let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));for(let i=0;i<P.length;i+=64){for(let t=0;t<16;t++)w[t]=dv.getUint32(i+t*4);for(let t=16;t<64;t++){const x=w[t-15],y=w[t-2];w[t]=(w[t-16]+(r(x,7)^r(x,18)^(x>>>3))+w[t-7]+(r(y,17)^r(y,19)^(y>>>10)))>>>0}let[a,b,c,d,e,f,g,h]=H;for(let t=0;t<64;t++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+SHA_K[t]+w[t])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}H=[a,b,c,d,e,f,g,h].map((v,k)=>(H[k]+v)>>>0)}return H.map(v=>v.toString(16).padStart(8,'0')).join('')}
+
+
+/* ---------- crypto toys (Level 2) ---------- */
+const msgNorm=s=>String(s||'').toUpperCase().replace(/\s+/g,' ').trim();
+const shortHash=s=>sha256(msgNorm(s)).slice(0,6).toUpperCase();
+const KEYS={ALDO:{name:'Harbor Master Aldo',pk:'PK-ALDO-31C',sk:'SK-7Q9-MARLIN'},MARA:{name:'Mara, merchant',pk:'PK-MARA-82F',sk:'SK-4XJ-ORCA'},TOBY:{name:'Tobias, clerk',pk:'PK-TOBY-5D0',sk:'SK-2PD-HERON'},REYES:{name:'Captain Reyes',pk:'PK-REYES-6A4',sk:'SK-8KW-PELICAN'}};
+const byPk=pk=>Object.values(KEYS).find(k=>norm(k.pk)===norm(pk));
+const bySk=sk=>Object.values(KEYS).find(k=>norm(k.sk)===norm(sk));
+const sign=(sk,m)=>sha256(sk+'|'+msgNorm(m)).slice(0,6).toUpperCase();
+function stream(sk,n){let out=[];for(let i=0;out.length<n;i++){const h=sha256(sk+':'+i);for(let j=0;j<64;j+=2)out.push(parseInt(h.slice(j,j+2),16))}return out.slice(0,n)}
+function seal(pk,text){const k=byPk(pk);const by=[...new TextEncoder().encode(text)];const ks=stream(k.sk,by.length);const hex=by.map((b,i)=>(b^ks[i]).toString(16).padStart(2,'0').toUpperCase()).join('');return`SEALED FOR ${k.pk} :: `+hex.match(/.{1,4}/g).join(' ')}
+function unseal(sealed,sk){const m=String(sealed).toUpperCase().match(/PK-[A-Z]+-[0-9A-Z]+/);const body=String(sealed).split('::')[1];if(!m||!body)return{err:'That does not look like sealed text. It should start with SEALED FOR PK-...'};const k=byPk(m[0]);if(!k)return{err:'Sealed for an unknown key.'};
+  if(byPk(sk))return{err:'That is a PUBLIC key. Public keys can only lock. To unlock you need the matching PRIVATE key.'};
+  if(norm(sk)!==norm(k.sk))return{err:'This key does not fit. The letter stays sealed. It was locked for '+k.pk+', so only the matching private key opens it.'};
+  const hex=body.replace(/[^0-9A-F]/gi,'');const by=hex.match(/.{2}/g).map(x=>parseInt(x,16));const ks=stream(k.sk,by.length);return{text:new TextDecoder().decode(new Uint8Array(by.map((b,i)=>b^ks[i])))}}
+
+/* ---------- case data ---------- */
+const NOTES={
+  A:{title:'Note on a cargo crate',key:'Scrawled on it: SHIFT 3.',shift:3,plain:'WAREHOUSE GATE WORD IS ANCHOR'},
+  B:{title:'Note in the warehouse',key:'Written in plain ink: KEY = THE HOUR THE CLOCK STOPPED.',shift:7,plain:'THE PAWN SHOP SAFE CODE IS FOUR SEVEN ONE NINE'},
+  D:{title:'Notice nailed to the harbor gate',key:'No key written on it.',shift:6,plain:'HARBOR GATE WORD IS FOGHORN'}
+};
+const LETTER={code:'GULL-82',shift:11,title:'Letter from the pawn shop safe',plain:'TOBIAS, THE HARBOR MASTER SLEEPS AT THE LIGHTHOUSE TONIGHT. HIS OFFICE WILL BE EMPTY. MEET ME AT THE TOWN HALL AT MIDNIGHT AND BRING THE LEDGER KEY. THE NOTE ON THE HARBOR GATE IS SHIFTED BY THE NUMBER OF BELLS ON THE LIGHTHOUSE. BURN THIS LETTER. - M'};
+for(const k in NOTES)NOTES[k].cipher=caesar(NOTES[k].plain,NOTES[k].shift);
+LETTER.cipher=caesar(LETTER.plain,LETTER.shift);
+const RECEIPTS=['PAID 500 COINS TO HARBOR FUND FOR DOCK REPAIR','PAID 800 COINS TO HARBOR FUND FOR DOCK REPAIRS','PAID 500 COINS TO HARBOR FUND FOR DOCK REPAIRS','PAID 500 COINS TO HARBOR FUNO FOR DOCK REPAIRS'];
+const REAL_RECEIPT=2;
+const SMUDGE={shown:'TRANSFER 3?7 COINS TO MARA TRADING CO',real:'TRANSFER 347 COINS TO MARA TRADING CO',code:'347'};
+const ORDER='RELEASE THE LEDGER VAULT KEY TO THE BEARER OF THIS ORDER';
+const MARA_SAYS='I WAS AT HOME ALL NIGHT',MARA_SIGNED='I WAS AT THE TOWN HALL AT MIDNIGHT';
+const SEALED={code:'INK-47',title:'Sealed letter from Aldo\'s mailbox',plain:'ALDO, AT MIDNIGHT I SAW MARA IN YOUR OFFICE. SHE SPUN YOUR GLOBE AND COPIED SOMETHING INTO HER NOTEBOOK. TOBIAS WAITED OUTSIDE THE HALL BUT NEVER WENT IN. SHE IS HEADED FOR THE LEDGER VAULT. THE VAULT WORD IS TIDEWATER. - REYES'};
+SEALED.cipher=seal(KEYS.ALDO.pk,SEALED.plain);
+const blockHash=(n,data,prev)=>sha256(`${parseInt(n,10)}|${msgNorm(data)}|${norm(prev)}`).slice(0,6).toUpperCase();
+const PRACTICE={n:0,data:'THE CHAIN REMEMBERS EVERYTHING',prev:'000000'};PRACTICE.hash=blockHash(0,PRACTICE.data,PRACTICE.prev);
+const CHAIN_TRUE=['TOWN LEDGER OPENED BY HARBOR MASTER ALDO','HARBOR FUND RECEIVES 900 COINS FROM SHIP TAXES','HARBOR FUND PAYS 120 COINS TO LIGHTHOUSE KEEPER','HARBOR FUND PAYS 347 COINS TO MARA TRADING CO','HARBOR FUND PAYS 500 COINS TO DOCK REPAIRS','HARBOR FUND RECEIVES 200 COINS FROM FISH MARKET'];
+const TAMPER='HARBOR FUND PAYS 347 COINS TO DOCK REPAIRS';
+const buildChain=ds=>{let p='000000';return ds.map((d,i)=>{const h=blockHash(i+1,d,p);const b={n:i+1,data:d,prev:p,hash:h};p=h;return b})};
+const TRUE=buildChain(CHAIN_TRUE);
+const VAULT=TRUE.map(b=>b.n===4?Object.assign({},b,{data:TAMPER}):b);
+const GUILD=buildChain(CHAIN_TRUE.map((d,i)=>i===3?TAMPER:d));
+const COPIES={bank:{name:'Bank',b4:TRUE[3].data,tip:TRUE[5].hash},chapel:{name:'Chapel',b4:TRUE[3].data,tip:TRUE[5].hash},guild:{name:'Guild',b4:GUILD[3].data,tip:GUILD[5].hash}};
+const DOCS={
+  keys:()=>({title:'Notice board: public keys',body:Object.values(KEYS).map(k=>`${k.name.padEnd(19,' ')} ${k.pk}`).join('\n'),mono:true}),
+  plaque:()=>({title:'Brass plaque (records room)',body:'OFFICIAL HASH OF RECEIPT 12: '+shortHash(RECEIPTS[REAL_RECEIPT])}),
+  r0:()=>({title:'Receipt 12, copy 1',body:RECEIPTS[0]}),r1:()=>({title:'Receipt 12, copy 2',body:RECEIPTS[1]}),r2:()=>({title:'Receipt 12, copy 3',body:RECEIPTS[2]}),r3:()=>({title:'Receipt 12, copy 4',body:RECEIPTS[3]}),
+  smudge:()=>({title:'Smudged transfer slip',body:SMUDGE.shown+'\nOFFICIAL HASH: '+shortHash(SMUDGE.real)}),
+  order:()=>({title:'Order on Aldo\'s desk',body:ORDER+'\nSIGNATURE: '+sign(KEYS.ALDO.sk,ORDER)}),
+  mara:()=>({title:'Mara\'s statement',body:MARA_SAYS+'\nSIGNATURE: '+sign(KEYS.MARA.sk,MARA_SIGNED)}),
+  sk:()=>({title:'Scratched inside the globe',body:KEYS.ALDO.sk}),
+  sealed:()=>({title:'Sealed letter (mailbox)',body:'SEALED FOR '+KEYS.ALDO.pk+'\nEVIDENCE CODE FOR YOUR ANALYST: '+SEALED.code}),
+  practice:()=>({title:'Practice tablet (antechamber)',body:`BLOCK ${PRACTICE.n}\nDATA: ${PRACTICE.data}\nPREVIOUS HASH: ${PRACTICE.prev}\nHASH: ?`}),
+  t1:()=>tabDoc(1),t2:()=>tabDoc(2),t3:()=>tabDoc(3),t4:()=>tabDoc(4),t5:()=>tabDoc(5),t6:()=>tabDoc(6),
+  bank:()=>copyDoc('bank'),chapel:()=>copyDoc('chapel'),guild:()=>copyDoc('guild')
+};
+function tabDoc(n){const b=VAULT[n-1];return{title:'Stone tablet, block '+n,body:`BLOCK ${b.n}\nDATA: ${b.data}\nPREVIOUS HASH: ${b.prev}\nCARVED HASH: ${b.hash}`}}
+function copyDoc(k){const c=COPIES[k];return{title:c.name+'\'s copy of the ledger',body:`${c.name.toUpperCase()} COPY (6 BLOCKS)\nBLOCK 4: ${c.b4}\nLATEST HASH (BLOCK 6): ${c.tip}`}}
+const OBJ={1:['Search the docks. Something was hidden among the cargo.','Open the warehouse gate. Read the crate note to your Analyst.','Search inside the warehouse.','Find the pawn shop safe and open it.','Give your Analyst the evidence code. Decode the letter, then open the harbor gate.','Level 1 solved! Walk through the harbor gate to the Town Hall.'],
+ 2:['Get past the guard. He will test what you know about keys.','Find the real receipt in the records room (west). Only one copy matches the official hash.','Open the Harbor Master\'s office (north-east). The door code is the amount on the smudged slip.','Check the signatures on Aldo\'s desk, then make your deduction at the desk.','Find Aldo\'s private key, unlock the sealed letter, and open the vault.','Level 2 solved! Go down into the vault.'],
+ 3:['Open the chain gate. It wants the hash of the practice tablet.','Check every stone tablet. Find the one whose carved hash does not match, and tell the Keeper.','Compare the three copies of the ledger in the east room. Tell the Keeper which one disagrees.','Read the true block 4 and tell the Keeper where the 347 coins went.','Harbor Master Aldo is back. Name the culprit and present your evidence.','Case closed!']};
+const HINTS={1:[
+ ['The cargo crates near the middle of the docks look recently moved.','Check the crates south-east of where you started, near the lamp.','Face the crate with paper on it and press Space.'],
+ ['Read the coded text to your Analyst, letter by letter. The shift is written on the note.','Analyst: set the Cipher Wheel to 3 and Decrypt. Detective: face the gate with the padlock (west building).','Each letter moves back 3: Z to W, D to A, U to R. The gate word is the last word.'],
+ ['Look for paper inside the warehouse.','The note talks about a clock. Face the clock on the north wall and look closely.','The clock stopped at 7 o\'clock. Decrypt the warehouse note with shift 7.'],
+ ['The pawn shop is the purple building in the south-west.','The safe needs 4 digits. The warehouse note spelled them out in words.','The safe code is 4719.'],
+ ['Analyst: open Case Files and type the evidence code from your Notebook. Then use the Letter Counter on the letter.','In English, E and T are the most common letters. Find the shift that turns the most common coded letter into E, and check it reads as English.','The letter uses shift 11. It says the gate note uses the number of bells on the lighthouse. Count them!']],
+ 2:[
+ ['The guard asks about public and private keys. Talk each question through with your Analyst.','To lock a secret, use the RECEIVER\'S public key. To sign, use YOUR OWN private key. Anyone checks a signature with the signer\'s public key.','Answers: Aldo\'s public key, Aldo\'s private key, Aldo\'s public key.'],
+ ['Read each receipt copy on the records desk to your Analyst, plus the official hash on the plaque. The Analyst runs each copy through the Hash Lens.','Only one copy gives exactly the official hash. Then tell the filing cabinet which copy is real.','Copy 3 is the real receipt.'],
+ ['A hash cannot be reversed, but the smudge hides just one digit. Your Analyst can hash all 10 versions.','Try TRANSFER 307..., 317..., 327... until the Hash Lens shows the official hash. Then type the amount at the office door.','The amount is 347. The office door code is 347.'],
+ ['Read the order, its signature and the public keys (notice board, lobby) to your Analyst. They use the Signature Checker.','Check the order with each public key until one says VALID. Then check Mara\'s statement with Mara\'s public key.','The order was signed with Aldo\'s key. Mara\'s statement fails with her own key: it was changed after she signed it.'],
+ ['Aldo\'s diary says where he hid his private key. Look around his office.','Inspect the globe. Open the mailbox for the sealed letter\'s evidence code. Key Lock + Aldo\'s private key opens it.','Private key: SK-7Q9-MARLIN. The letter says the vault word is TIDEWATER.']],
+ 3:[
+ ['The brass plaque explains how a block is sealed: block number, data and previous hash, hashed together. Read the practice tablet to your Analyst.','Analyst: type BEACON in Case Files to get the Block Hasher. Enter block 0, the practice data and 000000. Type the result into the gate.','The practice hash is '+PRACTICE.hash+'.'],
+ ['Read each tablet to your Analyst: block number, data and previous hash. Compare their hash with the hash carved on the tablet.','Only one tablet gives a different hash from the one carved on it. Its data was changed after carving.','Block 4 was tampered with. Tell the Keeper, then think: to hide it, what else would the thief have to recarve?'],
+ ['The Bank, Chapel and Guild copies sit on the pedestals in the east room. Compare their latest hashes.','Two copies agree, one does not. When copies disagree, trust the majority.','The Guild\'s copy is the odd one out.'],
+ ['The Bank and Chapel copies agree, so they hold the true block 4.','Read block 4 on the Bank or Chapel copy and compare it with the vault\'s tablet 4.','The 347 coins went to Mara Trading Co, not to dock repairs.'],
+ ['Talk to Harbor Master Aldo. Pick the culprit, then one piece of evidence from each level.','Level 1: the letter from M. Level 2: the order signed with Aldo\'s stolen key. Level 3: the rewritten block 4.','The culprit is Mara.']]};
+const LVCODE={2:'LANTERN',3:'BEACON'};
+const LVSTEPS=5;
+
+/* ---------- progress code ---------- */
+const ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const enc=(n,len)=>{n=Math.max(0,Math.floor(n));let o='';for(let i=0;i<len;i++){o=ALPH[n%31]+o;n=Math.floor(n/31)}return o};
+function progressCode(lv,st,secs,hints,prof){
+  const body=`${lv}${st}-${enc(Math.min(secs,29790),3)}-${enc(Math.min(hints,30),1)}${prof}`;
+  const names=[norm(save.s1),norm(save.s2)].sort().join('+');
+  const chk=enc(fnv(`${norm(save.team)}|${names}|${body}|PORTPIXEL`)%923521,4);
+  return body+'-'+chk;
+}
+
+/* ---------- modal helper ---------- */
+const modal=$('#modal'),mcard=$('#mcard');
+let modalOpen=false;
+function openModal(html){mcard.innerHTML=html;modal.classList.remove('hide');modalOpen=true;const f=mcard.querySelector('input,button');if(f)setTimeout(()=>f.focus(),30)}
+function closeModal(){modal.classList.add('hide');modalOpen=false;mcard.innerHTML=''}
+
+/* ---------- title screen ---------- */
+function showTitle(){
+  $('#title').classList.remove('hide');$('#det').classList.add('hide');$('#ana').classList.add('hide');
+  if(save&&save.role){
+    $('#resume').classList.remove('hide');
+    $('#resumeTxt').textContent=`Team ${save.team} (${save.s1} & ${save.s2}) as ${save.role==='det'?'Detective':'Analyst'}.`;
+    $('#startForm').classList.add('hide');
+  }else{$('#resume').classList.add('hide');$('#startForm').classList.remove('hide')}
+}
+$('#btnResume').onclick=()=>startRole(save.role);
+$('#btnWipe').onclick=()=>$('#wipeAsk').classList.remove('hide');
+$('#btnWipeNo').onclick=()=>$('#wipeAsk').classList.add('hide');
+$('#btnWipeYes').onclick=()=>{save=null;try{localStorage.removeItem(KEY)}catch(e){}$('#wipeAsk').classList.add('hide');showTitle()};
+$('#startForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const role=e.submitter&&e.submitter.value||'det';
+  const team=$('#fTeam').value.trim(),s1=$('#fS1').value.trim(),s2=$('#fS2').value.trim();
+  if(!norm(team)||!norm(s1)||!norm(s2)){$('#formErr').textContent='Fill in the team name and both names.';return}
+  if(norm(s1)===norm(s2)){$('#formErr').textContent='Type two different names, one for each partner.';return}
+  save={team,s1,s2,role};persist();startRole(role);
+});
+function startRole(r){$('#title').classList.add('hide');if(r==='det')startDet();else startAna()}
+
+/* ---------- resume with a progress code ---------- */
+const decA=s=>{let n=0;for(const c of s){const i=ALPH.indexOf(c);if(i<0)return NaN;n=n*31+i}return n};
+function parseCode(team,s1,s2,raw){
+  const c=String(raw).toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  const m=c.match(/^(\d)(\d)([2-9A-Z]{3})([2-9A-Z])(\d)([2-9A-Z]{4})$/);
+  if(!m)return{err:'That code has the wrong shape. It looks like 10-ABC-2A-WXYZ.'};
+  const body=`${m[1]}${m[2]}-${m[3]}-${m[4]}${m[5]}`;
+  const names=[norm(s1),norm(s2)].sort().join('+');
+  if(enc(fnv(`${norm(team)}|${names}|${body}|PORTPIXEL`)%923521,4)!==m[6])return{err:'That code does not match this team name and these names. Type them exactly as before (capitals and spaces don\'t matter).'};
+  return{lv:+m[1],st:+m[2],secs:decA(m[3]),hints:decA(m[4]),prof:+m[5]};
+}
+$('#btnResumeCode').onclick=()=>{
+  openModal(`<h2>Resume with a progress code</h2><p class="muted" style="margin-top:0">For the Detective's computer. Use the latest code from the Progress code button. You'll restart at the beginning of the step you were on, with your time, hints and Professor bonuses kept.</p>
+  <label for="rTeam">Team name</label><input id="rTeam" maxlength="24"><div class="grid2"><div><label for="rS1">Student 1</label><input id="rS1" maxlength="40"></div><div><label for="rS2">Student 2</label><input id="rS2" maxlength="40"></div></div>
+  <label for="rCode">Progress code</label><input id="rCode" maxlength="20" style="text-transform:uppercase" placeholder="10-ABC-2A-WXYZ"><p class="err" id="rErr"></p>
+  <div class="row"><button class="gold" id="rGo">Resume as Detective</button><button class="ghost" id="rX">Cancel</button></div>`);
+  $('#rX').onclick=closeModal;
+  $('#rGo').onclick=()=>{
+    const team=$('#rTeam').value.trim(),s1=$('#rS1').value.trim(),s2=$('#rS2').value.trim();
+    if(!norm(team)||!norm(s1)||!norm(s2)){$('#rErr').textContent='Fill in the team name and both names.';return}
+    const r=parseCode(team,s1,s2,$('#rCode').value);if(r.err){$('#rErr').textContent=r.err;return}
+    let L,st;if(r.lv===0){L=1;st=r.st}else if(r.lv>=3){L=3;st=5}else{L=r.lv+1;st=r.st}
+    const d=jumpDet(L,Math.min(st,5));
+    d.start=(d.end||Date.now())-r.secs*1000;d.hints=r.hints;d.prof=r.prof;d.profs={};for(let i=1;i<=r.prof;i++)d.profs[i]=1;d.wrong=0;d.seenIntro=true;
+    save={team,s1,s2,role:'det',det:d};persist();closeModal();startRole('det');
+    say([{who:'Welcome back',text:`Team ${team}: you're back at the start of this step, with your time and hints restored. Your Analyst can sign in on their computer and retype the level codes.`}]);
+  };
+};
+
+/* ---------- save files (work outside Claude, e.g. GitHub Pages) ---------- */
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const SALT='|PORTPIXEL-SAVE';
+function downloadSave(){
+  try{persist();const json=JSON.stringify(save);const data=btoa(unescape(encodeURIComponent(json)));
+    const blob=new Blob([JSON.stringify({game:'port-pixel',v:1,data,sum:fnv(data+SALT)})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`PortPixel save ${norm(save.team)} ${save.role==='det'?'Detective':'Analyst'}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  }catch(e){openModal('<h2>Could not save</h2><p>This browser blocked the download. Use your progress code instead.</p><div class="row"><button class="gold" id="sfX">OK</button></div>');$('#sfX').onclick=closeModal}
+}
+if(!framed)document.querySelectorAll('.savefile').forEach(b=>{b.classList.remove('hide');b.onclick=downloadSave});
+$('#btnLoadFile').onclick=()=>$('#loadFile').click();
+$('#loadFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{
+    try{const o=JSON.parse(rd.result);if(o.game!=='port-pixel'||fnv(o.data+SALT)!==o.sum)throw 0;
+      const s=JSON.parse(decodeURIComponent(escape(atob(o.data))));if(!s||!s.role||!s.team)throw 0;
+      save=s;delete save.auto;persist();$('#loadErr').textContent='';startRole(save.role);
+    }catch(err){$('#loadErr').textContent='That file is not a Port Pixel save, or it was edited.'}
+  };rd.readAsText(f);
+};
+
+/* ---------- teacher mode ---------- */
+const teacherLogin=()=>{
+  openModal(`<h2>Teacher mode</h2><label for="tp">Password</label><input id="tp" type="password"><p class="err" id="tpe"></p><div class="row"><button class="gold" id="tpGo">Open</button><button class="ghost" id="tpX">Close</button></div>`);
+  $('#tpX').onclick=closeModal;
+  const go=()=>{if($('#tp').value.trim().toLowerCase()!=='portpixel'){$('#tpe').textContent='Wrong password.';return}teacherPanel()};
+  $('#tpGo').onclick=go;$('#tp').onkeydown=e=>{if(e.key==='Enter')go()};
+};
+$('#btnTeacher').onclick=teacherLogin;
+document.querySelectorAll('.tbtn').forEach(b=>b.onclick=teacherLogin);
+function teacherPanel(){
+  const r1=[['Crate note (shift 3)',NOTES.A.cipher,NOTES.A.plain],['Warehouse note (shift 7, clock at 7)',NOTES.B.cipher,NOTES.B.plain],['Safe letter (shift 11, code '+LETTER.code+')',LETTER.cipher.slice(0,40)+'...',LETTER.plain],['Harbor gate (shift 6, 6 bells)',NOTES.D.cipher,NOTES.D.plain]];
+  const r2=[['Guard quiz','3 questions','Aldo\'s public key · Aldo\'s private key · Aldo\'s public key'],['Real receipt','Official hash '+shortHash(RECEIPTS[REAL_RECEIPT]),'Copy 3: '+RECEIPTS[REAL_RECEIPT]],['Office door','Smudged 3?7, hash '+shortHash(SMUDGE.real),'347'],['Order signer','Signature '+sign(KEYS.ALDO.sk,ORDER),'Aldo\'s key (PK-ALDO-31C) is VALID'],['Mara\'s statement','Signature '+sign(KEYS.MARA.sk,MARA_SIGNED),'NOT VALID with PK-MARA-82F: changed after signing'],['Aldo\'s private key','Inside the globe',KEYS.ALDO.sk],['Sealed letter','Evidence '+SEALED.code,SEALED.plain],['Vault','Word lock','TIDEWATER']];
+  const r3=[['Chain gate','Practice tablet: block 0, '+PRACTICE.data+', prev 000000',PRACTICE.hash],['Tampered tablet','Block 4 computes '+blockHash(4,TAMPER,VAULT[3].prev)+', carved '+VAULT[3].hash,'Block 4; hiding it means recarving blocks 4, 5 and 6'],['Odd copy out','Latest hashes: Bank '+COPIES.bank.tip+', Chapel '+COPIES.chapel.tip+', Guild '+COPIES.guild.tip,'Guild'],['Where the coins went','True block 4: '+TRUE[3].data,'Mara Trading Co'],['Accusation','Culprit + one item per level','Mara · letter from M · order signed with the stolen key · rewritten block 4']];
+  const tbl=rows=>`<table><tr><th>Item</th><th>Clue</th><th>Answer</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
+  const steps=[1,2,3].flatMap(l=>OBJ[l].map((o,i)=>({l,i,o})));
+  openModal(`<h2>Teacher mode</h2>
+  <h3>Test the game</h3><p class="muted">Pick a role and a step, then press Jump. This sets up a test team (TEST) at that step for both roles: the Detective at that point in the level, and the Analyst with the matching tools and evidence unlocked. Use Start over on the title screen when you're done.</p>
+  <label>Role</label><div class="row" role="radiogroup" aria-label="Role"><button id="tRoleD" role="radio">Detective</button><button id="tRoleA" role="radio">Analyst</button></div>
+  <label for="tjs">Level and step</label>
+  <div class="row"><select id="tjs" style="flex:1 1 220px">${steps.map(s=>`<option value="${s.l}-${s.i}">Level ${s.l} step ${s.i}: ${esc(s.o)}</option>`).join('')}</select><button class="gold" id="tjGo">Jump</button></div>
+  ${save&&save.det&&save.team==='TEST'?'<p class="muted" style="margin-bottom:0">Playing both sides? <button class="ghost" id="tSwap" style="min-height:36px;padding:2px 10px">Swap role, keep current progress</button></p>':''}
+  <h2 style="margin-top:20px">Answer key</h2><div class="teach"><h3>Level 1: The Docks</h3>${tbl(r1)}
+  <p>Locks: warehouse gate ANCHOR · safe 4719 · harbor gate FOGHORN. Pier puzzle: 1+2 cross, 1 back, 5+10 cross, 2 back, 1+2 cross = 17.</p>
+  <h3>Level 2: The Town Hall</h3>${tbl(r2)}
+  <p>Ink puzzle (8, 5, 3 litre jugs): 8&gt;5, 5&gt;3, 3&gt;8, 5&gt;3, 8&gt;5, 5&gt;3, 3&gt;8 gives 4 and 4. Level codes for the Analyst: Level 2 ${LVCODE[2]} · Level 3 ${LVCODE[3]}.</p>
+  <h3>Level 3: The Ledger Vault</h3>${tbl(r3)}
+  <p>Coin puzzle: the game moves the fake coin to whichever answer is still possible, so only a real 3-weighing strategy wins. Classic start: weigh 1-4 against 5-8, then narrow down by what tipped.</p></div>
+  <div class="row" style="margin-top:10px"><button class="ghost" id="tX">Close</button></div>`);
+  $('#tX').onclick=closeModal;
+  let role='det';
+  const setRole=r=>{role=r;[['tRoleD','det'],['tRoleA','ana']].forEach(([id,v])=>{const b=$('#'+id);b.className=v===r?'gold':'';b.setAttribute('aria-checked',v===r)})};
+  setRole('det');$('#tRoleD').onclick=()=>setRole('det');$('#tRoleA').onclick=()=>setRole('ana');
+  if(save&&save.det&&save.team==='TEST'){const d=save.det,cur=`${d.level||1}-${d.level===3?d.st3:d.level===2?d.st2:d.stage}`;if([...$('#tjs').options].some(o=>o.value===cur))$('#tjs').value=cur}
+  $('#tjGo').onclick=()=>{const [l,st]=$('#tjs').value.split('-').map(Number);
+    const docs=[];if(l>1||st>=4)docs.push('letter');if(l>2||(l===2&&st>=4))docs.push('sealed');
+    const prevA=save&&save.team==='TEST'&&save.ana||{};
+    save={team:'TEST',s1:'Teacher',s2:'Tester',role,det:jumpDet(l,st),ana:Object.assign({},prevA,{lv2:l>=2,lv3:l>=3,docs})};save.auto=true;persist();closeModal();location.reload()};
+  const sw=$('#tSwap');if(sw)sw.onclick=()=>{save.role=save.role==='det'?'ana':'det';save.auto=true;persist();closeModal();location.reload()};
+}
+function jumpDet(l,st){
+  const d=freshDet();
+  if(l===1){d.stage=st;if(st>=2)d.gateOpen=true;if(st>=1)d.notes.push('A');if(st>=3)d.notes.push('B');if(st>=4){d.safeOpen=true;d.evidence=true}if(st>=5)d.notes.push('D');return d}
+  d.stage=5;d.gateOpen=d.safeOpen=d.evidence=true;d.notes=['A','B','D'];d.level=l;
+  const s2=l===2?st:5;d.st2=s2;const f=d.l2;f.guard=s2>=1;f.receipt=s2>=2;f.office=s2>=3;f.signer=s2>=4;f.vault=s2>=5;
+  if(s2>=1)d.docs.push('keys');if(s2>=2)d.docs.push('plaque','r2','smudge');if(s2>=4)d.docs.push('order','mara');if(s2>=5)d.docs.push('sk','sealed');
+  if(l===3){d.st3=st;d.l3.gate=st>=1;if(st>=1)d.docs.push('practice');if(st>=2)d.docs.push('t4');if(st>=3)d.docs.push('bank','chapel','guild');if(st>=5)d.end=Date.now()}
+  const p=LV[l].start;d.x=p[0];d.y=p[1];d.dir=l===3?'down':'up';
+  return d;
+}
+
+/* =================== DETECTIVE =================== */
+function freshDet(){return{level:1,stage:0,st2:0,st3:0,l3:{gate:false},wrong:0,gateOpen:false,safeOpen:false,evidence:false,notes:[],docs:[],l2:{guard:false,receipt:false,office:false,signer:false,vault:false},hints:0,hintLv:{},prof:0,profs:{},profTries:0,th:[],start:Date.now(),end:0,x:11,y:6,dir:'down'}}
+function migrate(d){const f=freshDet();for(const k in f)if(d[k]===undefined)d[k]=f[k];if(Array.isArray(d.hintLv))d.hintLv={};if(d.prof&&!d.profs[1])d.profs[1]=1;if(d.level===1&&d.stage>=5&&d.end)d.end=0;if(d.level===2&&d.st2>=5&&d.end)d.end=0;return d}
+let D,cv,ctx,ov,octx,player;
+const TS=32;
+const LV={
+ 1:{start:[11,6],dark:0.6,map:[
+"TTTTTTTTTTTTTTTTTTTTTTTT",
+"fffffffffffGGfffffLLLfff",
+"..................LLL.ww",
+"WWWWWWW...........LLL.ww",
+"WiiiiiW...............ww",
+"WiiiiiW...............ww",
+"WiiiiiW...............ww",
+"WiiiiiW...............ww",
+"WWWgWWW...............ww",
+"......................ww",
+"PPPdPP................ww",
+"PjjjjP................ww",
+"PjjjjP................ww",
+"PPPPPPwwwwwwwwpwwwwwwwww",
+"wwwwwwwwwwwwwwpwwwwwwwww",
+"wwwwwwwwwwwwwwpwwwwwwwww"],
+ objs:[
+ {id:'noteA',x:13,y:8,k:'crateNote'},{id:'crate',x:12,y:8,k:'crate'},{id:'crate',x:12,y:9,k:'crate'},
+ {id:'lamp',x:9,y:2,k:'lamp'},{id:'lamp',x:15,y:2,k:'lamp'},{id:'lamp',x:14,y:7,k:'lamp'},{id:'lamp',x:9,y:11,k:'lamp'},{id:'lamp',x:19,y:11,k:'lamp'},
+ {id:'cat',x:17,y:7,k:'cat'},{id:'reyes',x:7,y:12,k:'npc'},{id:'barrel',x:19,y:8,k:'barrel'},{id:'barrel',x:20,y:8,k:'barrel'},{id:'barrel',x:20,y:9,k:'barrel'},
+ {id:'clock',x:3,y:3,k:'clock'},{id:'noteB',x:5,y:5,k:'crateNote'},{id:'tea',x:1,y:7,k:'crate'},{id:'tea',x:2,y:7,k:'crate'},{id:'tea',x:1,y:6,k:'crate'},
+ {id:'safe',x:1,y:11,k:'safe'},{id:'broker',x:4,y:11,k:'npc'},{id:'prof',x:14,y:15,k:'npc'},
+ {id:'boat',x:18,y:14,k:'boat'},{id:'pawnsign',x:1,y:10,k:'sign'},{id:'whsign',x:5,y:8,k:'sign'}],
+ lights:()=>{const L=[[2.5,11.5,70],[19.5,0.9,70]];if(D.gateOpen)L.push([3.5,5.5,85]);return L}},
+ 2:{start:[11,14],dark:0.42,map:[
+"########################",
+"###########v############",
+"#######mmmmmmmmm#iiiiii#",
+"#######mmmmmmmmmoiiiiii#",
+"#######mmmmmmmmm#iiiiii#",
+"###########m#####iiiiii#",
+"#iiiiii#mmmmmmmmmmmmmmm#",
+"#iiiiiidmmmmmmmmmmmmmmm#",
+"#iiiiii#mmmmmmmmmmmmmmm#",
+"#iiiiii#mmmmmmmmmmmmmmm#",
+"#iiiiii#mmmmmmmmmmmmmmm#",
+"#iiiiii#mmmmmmmmmmmmmmm#",
+"########mmmmmmmmmmmmmmm#",
+"########mmmmmmmmmmmmmmm#",
+"########mmmmmmmmmmmmmmm#",
+"###########ee###########"],
+ objs:[
+ {id:'guard',x:11,y:5,k:'npc',alt:[10,6]},{id:'board',x:14,y:5,k:'board'},{id:'plaque',x:3,y:5,k:'plaque'},
+ {id:'r0',x:2,y:8,k:'paper'},{id:'r1',x:3,y:8,k:'paper'},{id:'r2',x:4,y:8,k:'paper'},{id:'r3',x:5,y:8,k:'paper'},
+ {id:'cabinet',x:6,y:11,k:'cabinet'},{id:'shelf',x:1,y:11,k:'shelf'},{id:'shelf',x:2,y:11,k:'shelf'},
+ {id:'order',x:19,y:3,k:'desk'},{id:'mara',x:20,y:3,k:'desk'},{id:'diary',x:21,y:3,k:'desk'},{id:'globe',x:22,y:5,k:'globe'},{id:'mailbox',x:17,y:2,k:'mailbox'},{id:'shelf',x:22,y:2,k:'shelf'},
+ {id:'statue',x:8,y:2,k:'statue'},{id:'statue',x:14,y:2,k:'statue'},
+ {id:'plant',x:8,y:6,k:'plant'},{id:'plant',x:22,y:6,k:'plant'},{id:'plant',x:8,y:14,k:'plant'},{id:'plant',x:22,y:14,k:'plant'},
+ {id:'prof',x:21,y:9,k:'npc'},{id:'cat',x:18,y:13,k:'cat'},{id:'tobias',x:9,y:12,k:'npc'}],
+ lights:()=>[[11.5,9.5,170],[18.5,10,130],[3.5,8.5,120],[11.5,3,120],[19.5,3.5,120]]},
+ 3:{start:[11,2],dark:0.62,map:[
+"########################",
+"###########u############",
+"########ssssssss########",
+"########ssssssss########",
+"########ssssssss########",
+"###########x############",
+"#ssssssssssssssssssssss#",
+"#ssssssssssssssssssssss#",
+"#ssssssssssssssssssssss#",
+"#ssssssssssssssssssssss#",
+"#ssssssssssssssssssssss#",
+"#ssssssssssssssssssssss#",
+"#ssss#ssssssssssss#ssss#",
+"#ssss#ssssssssssss#ssss#",
+"#ssss#ssssssssssss#ssss#",
+"########################"],
+ objs:[
+ {id:'plaque3',x:12,y:1,k:'plaque'},{id:'practice',x:9,y:3,k:'tablet'},
+ {id:'t1',x:3,y:7,k:'tablet'},{id:'t2',x:6,y:7,k:'tablet'},{id:'t3',x:9,y:7,k:'tablet'},{id:'t4',x:14,y:7,k:'tablet'},{id:'t5',x:17,y:7,k:'tablet'},{id:'t6',x:20,y:7,k:'tablet'},
+ {id:'keeper',x:11,y:12,k:'npc'},{id:'aldo',x:13,y:12,k:'npc',when:()=>D.st3>=4},
+ {id:'bank',x:20,y:13,k:'pedestal'},{id:'chapel',x:21,y:13,k:'pedestal'},{id:'guild',x:22,y:13,k:'pedestal'},
+ {id:'prof',x:2,y:13,k:'npc'},{id:'cat',x:16,y:13,k:'cat'},{id:'chest',x:7,y:14,k:'chest'},
+ {id:'torch',x:9,y:1,k:'torch'},{id:'torch',x:14,y:1,k:'torch'},{id:'torch',x:5,y:12,k:'torch'},{id:'torch',x:18,y:12,k:'torch'},{id:'torch',x:4,y:5,k:'torch'},{id:'torch',x:19,y:5,k:'torch'}],
+ lights:()=>[[11.5,3,110],[11.5,9,120],[20.5,12.5,90]]}
+};
+const curLv=()=>LV[D.level];
+function objsNow(){return curLv().objs.filter(o=>!o.when||o.when()).map(o=>o.id==='guard'&&D.l2.guard?Object.assign({},o,{x:o.alt[0],y:o.alt[1]}):o)}
+
+/* sprites: 16x16, scaled 2x */
+const PAL={k:'#14101c',h:'#3b2f2a',b:'#8a2b2b',s:'#e8b48a',e:'#14101c',c:'#a8743c',C:'#7a5228',w:'#e8e0d0',p:'#2e3550',o:'#14101c',y:'#f2c66d'};
+const SPR={
+ down:["","     kkkkkk","    khhhhhhk","    khhhhhhk","   kbbbbbbbbk","  kkhhhhhhhhkk","    kssssssk","    kseskesk","    kssssssk","   kcwwccwwck","  kcccwwwwccck","  kcCcccccCcck","  kscccccccsck","   kccccccccck","    kpk  kpk","    kok  kok"],
+ up:["","     kkkkkk","    khhhhhhk","    khhhhhhk","   kbbbbbbbbk","  kkhhhhhhhhkk","    khhhhhhk","    khhhhhhk","    kssssssk","   kcccccccck","  kcccccccccck","  kcCcccccCcck","  kscccccccsck","   kccccccccck","    kpk  kpk","    kok  kok"],
+ left:["","      kkkkkk","     khhhhhhk","     khhhhhhk","    kbbbbbbbbk","  kkkhhhhhhhhkk","    kssssshhk","    kessssshk","    ksssssk","    kcwccccck","   kccwcccccck","   kcccCccccck","   ksccccccck","    kccccccck","     kpk kpk","     kok kok"],
+ cat:["","","","","","","  k   k","  kk kk","  kkkkk","  kykykk","  kkkkkk     k","   kkkkkkkkkk","   kkkkkkkkkk","   kkkkkkkkk","   k k   k k",""]
+};
+const NPCPAL={
+ reyes:{h:'#25324a',b:'#d8c070',c:'#2b4a6b',C:'#1e3550',p:'#1d2433'},
+ prof:{h:'#15151c',b:'#7a4fb0',c:'#6e4a2b',C:'#4e3420',w:'#f4efe1',p:'#2b2433'},
+ broker:{h:'#5a4a3a',b:'#5a4a3a',c:'#4f6b45',C:'#3a5233',p:'#2b2b2b'},
+ guard:{h:'#1d2a4a',b:'#c9a640',c:'#2d4370',C:'#1d2f52',p:'#1a2038'},
+ tobias:{h:'#6b4a2e',b:'#6b4a2e',c:'#7a7f8a',C:'#5a5f6a',w:'#e8e0d0',p:'#3a3a44'},
+ keeper:{h:'#d8d8d8',b:'#d8d8d8',c:'#5b3a8a',C:'#43286a',p:'#2b2433'},
+ aldo:{h:'#14141c',b:'#c9a640',c:'#1d3a5a',C:'#14294a',w:'#e8e0d0',p:'#1a2038'}
+};
+const sprCache={};
+function sprite(name,pal,flip){
+  const key=name+JSON.stringify(pal||{})+(flip?'f':'');
+  if(sprCache[key])return sprCache[key];
+  const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');
+  const P=Object.assign({},PAL,pal||{});
+  SPR[name].forEach((row,y)=>{row=row.padEnd(16,' ');for(let x=0;x<16;x++){const ch=row[x];if(ch===' '||!P[ch])continue;g.fillStyle=P[ch];g.fillRect((flip?15-x:x)*2,y*2,2,2)}});
+  return sprCache[key]=c;
+}
+const rnd=(x,y,i)=>{const n=Math.sin(x*12.9898+y*78.233+i*37.719)*43758.5453;return n-Math.floor(n)};
+function tileAt(x,y){if(x<0||y<0||x>=24||y>=16)return D.level===1?'T':'#';return curLv().map[y][x]}
+function walkable(x,y){
+  const t=tileAt(x,y);
+  if(t==='g')return D.gateOpen;
+  if(t==='o')return D.l2.office;
+  if(t==='x')return D.l3.gate;
+  if(!'.ijdpms'.includes(t))return false;
+  return !objsNow().some(o=>o.x===x&&o.y===y);
+}
+function drawTile(x,y,t,time){
+  const X=x*TS,Y=y*TS;const g=ctx;
+  const cob=()=>{g.fillStyle='#232a39';g.fillRect(X,Y,TS,TS);for(let i=0;i<4;i++){const sx=X+(i%2)*16+2+Math.floor(rnd(x,y,i)*3),sy=Y+Math.floor(i/2)*16+2;g.fillStyle=rnd(x,y,i+9)>.5?'#2c3446':'#283041';g.fillRect(sx,sy,12,12);g.fillStyle='#363f54';g.fillRect(sx,sy,12,2)}};
+  const wood=()=>{g.fillStyle=(y%2)?'#4a3526':'#54402e';g.fillRect(X,Y,TS,TS);g.fillStyle='#3a2a1e';g.fillRect(X,Y+15,TS,2);g.fillRect(X+((x*13+y*5)%28),Y,2,15)};
+  const marble=()=>{g.fillStyle=((x+y)%2)?'#3b4156':'#464d66';g.fillRect(X,Y,TS,TS);g.fillStyle='rgba(255,255,255,0.06)';g.fillRect(X+Math.floor(rnd(x,y,3)*20),Y+Math.floor(rnd(x,y,4)*28),10,2);
+    if(D.level===2&&(x===11||x===12)&&y>=6){g.fillStyle='#6e1f24';g.fillRect(X+(x===11?4:0),Y,28,TS);g.fillStyle='#c9a640';g.fillRect(x===11?X+4:X+26,Y,2,TS)}};
+  switch(t){
+   case '.':cob();
+     if(x===21||(y===12&&x>5)){g.fillStyle='#5a3f28';g.fillRect(x===21?X+26:X,y===12&&x>5?Y+26:Y,x===21?6:TS,x===21?TS:6)}
+     break;
+   case 'T':g.fillStyle='#11151f';g.fillRect(X,Y,TS,TS);g.fillStyle='#1b2130';g.fillRect(X,Y+10,TS,22);g.fillStyle=rnd(x,0,1)>.55?'#f2c66d':'#27304a';g.fillRect(X+10,Y+16,8,8);g.fillStyle='#0a0d15';g.fillRect(X,Y+30,TS,2);break;
+   case 'f':cob();g.fillStyle='#0d1018';for(let i=2;i<TS;i+=8)g.fillRect(X+i,Y+2,3,26);g.fillRect(X,Y+6,TS,3);g.fillRect(X,Y+22,TS,3);break;
+   case 'G':cob();if(D.stage>=5){g.fillStyle='#0d1018';g.fillRect(X,Y,TS,4);break}g.fillStyle='#0d1018';g.fillRect(X,Y,TS,6);for(let i=3;i<TS;i+=7)g.fillRect(X+i,Y,3,30);g.fillStyle='#6b5b3a';g.fillRect(X,Y+12,TS,4);
+     if(x===11){g.fillStyle='#e9e2cf';g.fillRect(X+14,Y+8,16,18);g.fillStyle='#8a7a5a';for(let i=0;i<4;i++)g.fillRect(X+16,Y+11+i*4,12,1)}break;
+   case 'L':cob();g.fillStyle='#3a3f4a';g.fillRect(X,Y,TS,TS);g.fillStyle='#2b2f38';g.fillRect(X+4*(x%3),Y+(y%2)*8,10,6);break;
+   case 'W':g.fillStyle='#3a2a22';g.fillRect(X,Y,TS,TS);g.fillStyle='#2a1d17';for(let r=0;r<4;r++)g.fillRect(X,Y+r*8+7,TS,1);g.fillStyle='#4a3628';g.fillRect(X,Y,TS,3);break;
+   case 'i':wood();break;
+   case 'm':marble();break;
+   case 'P':g.fillStyle='#352a40';g.fillRect(X,Y,TS,TS);g.fillStyle='#271f30';g.fillRect(X,Y+10,TS,2);g.fillRect(X,Y+22,TS,2);g.fillRect(X+((x+y)%2)*14+6,Y,2,10);g.fillStyle='#46395a';g.fillRect(X,Y,TS,3);break;
+   case 'j':g.fillStyle=((x+y)%2)?'#2f2a3a':'#3b344a';g.fillRect(X,Y,TS,TS);break;
+   case 'd':if(D.level===2){wood();g.fillStyle='#1a1420';g.fillRect(X,Y,TS,4);g.fillRect(X,Y+28,TS,4);break}
+     g.fillStyle=((x+y)%2)?'#2f2a3a':'#3b344a';g.fillRect(X,Y,TS,TS);g.fillStyle='#1a1420';g.fillRect(X,Y,4,TS);g.fillRect(X+28,Y,4,TS);g.fillStyle='#6b4a2e';g.fillRect(X+4,Y,24,4);break;
+   case 'g':if(D.gateOpen){g.fillStyle='#4a3526';g.fillRect(X,Y,TS,TS);g.fillStyle='#1a1420';g.fillRect(X,Y,3,TS);g.fillRect(X+29,Y,3,TS)}else{g.fillStyle='#2a1d17';g.fillRect(X,Y,TS,TS);g.fillStyle='#6b4a2e';for(let i=2;i<TS;i+=7)g.fillRect(X+i,Y+2,5,28);g.fillStyle='#d8b04a';g.fillRect(X+12,Y+14,9,9);g.fillStyle='#14101c';g.fillRect(X+15,Y+17,3,4)}break;
+   case 'w':{g.fillStyle='#0a2236';g.fillRect(X,Y,TS,TS);g.fillStyle='#174061';const o=Math.floor((time/90+x*7+y*13)%32);g.fillRect(X+o%24,Y+8,8,2);g.fillRect(X+(o+14)%24,Y+22,6,2);break}
+   case 'p':g.fillStyle='#5a3f28';g.fillRect(X,Y,TS,TS);g.fillStyle='#2a1c12';for(let i=0;i<TS;i+=8)g.fillRect(X,Y+i,TS,2);g.fillStyle='#3a2a1a';g.fillRect(X,Y,4,TS);g.fillRect(X+28,Y,4,TS);break;
+   case 's':g.fillStyle='#2f333c';g.fillRect(X,Y,TS,TS);g.fillStyle=rnd(x,y,1)>.5?'#363b45':'#2b2f37';g.fillRect(X+1,Y+1,14,14);g.fillRect(X+17,Y+17,14,14);g.fillStyle=rnd(x,y,2)>.5?'#363b45':'#292d35';g.fillRect(X+17,Y+1,14,14);g.fillRect(X+1,Y+17,14,14);break;
+   case 'x':if(D.l3.gate){g.fillStyle='#2f333c';g.fillRect(X,Y,TS,TS);g.fillStyle='#14101c';g.fillRect(X,Y,TS,4);break}
+     g.fillStyle='#1d2027';g.fillRect(X,Y,TS,TS);g.fillStyle='#5d6576';for(let i=2;i<TS;i+=6)g.fillRect(X+i,Y,3,TS);g.fillRect(X,Y+8,TS,3);g.fillRect(X,Y+21,TS,3);g.fillStyle='#c9a640';g.fillRect(X+11,Y+12,10,8);g.fillStyle='#14101c';g.fillRect(X+14,Y+15,4,2);break;
+   case 'u':g.fillStyle='#14101c';g.fillRect(X,Y,TS,TS);for(let i=0;i<4;i++){g.fillStyle=i%2?'#3a3f4a':'#454b58';g.fillRect(X+2,Y+i*8,28,7)}break;
+   case '#':if(D.level===3){g.fillStyle='#1d2027';g.fillRect(X,Y,TS,TS);g.fillStyle='#2a2d35';g.fillRect(X+1,Y+1,14,10);g.fillRect(X+17,Y+1,14,10);g.fillRect(X+9,Y+13,14,10);g.fillRect(X+1,Y+25,14,6);g.fillRect(X+17,Y+25,14,6);if(y<15&&tileAt(x,y+1)!=='#'){g.fillStyle='#14161b';g.fillRect(X,Y+28,TS,4)}break}
+     g.fillStyle='#231a2a';g.fillRect(X,Y,TS,TS);g.fillStyle='#2e2338';g.fillRect(X+2,Y+2,28,12);g.fillRect(X+2,Y+18,28,12);g.fillStyle='#3d2f4a';g.fillRect(X,Y,TS,2);
+     if(y<15&&tileAt(x,y+1)!=='#'){g.fillStyle='#4a3a2a';g.fillRect(X,Y+26,TS,6);g.fillStyle='#c9a640';g.fillRect(X,Y+26,TS,1)}break;
+   case 'v':g.fillStyle='#231a2a';g.fillRect(X,Y,TS,TS);if(D.l2.vault){g.fillStyle='#0a0d15';g.fillRect(X+3,Y+3,26,29);break}
+     g.fillStyle='#14101c';g.beginPath();g.arc(X+16,Y+17,15,0,7);g.fill();g.fillStyle='#6c7486';g.beginPath();g.arc(X+16,Y+17,13,0,7);g.fill();g.strokeStyle='#c9a640';g.lineWidth=2;for(let i=0;i<4;i++){const a=i*Math.PI/4+time/3000;g.beginPath();g.moveTo(X+16-Math.cos(a)*9,Y+17-Math.sin(a)*9);g.lineTo(X+16+Math.cos(a)*9,Y+17+Math.sin(a)*9);g.stroke()}g.fillStyle='#c9a640';g.fillRect(X+14,Y+15,4,4);break;
+   case 'o':if(D.l2.office){wood();g.fillStyle='#1a1420';g.fillRect(X,Y,TS,3);g.fillRect(X,Y+29,TS,3);break}
+     g.fillStyle='#231a2a';g.fillRect(X,Y,TS,TS);g.fillStyle='#6b4a2e';g.fillRect(X+4,Y+2,24,30);g.fillStyle='#4e3420';g.fillRect(X+8,Y+6,16,10);g.fillRect(X+8,Y+19,16,10);g.fillStyle='#14101c';g.fillRect(X+21,Y+13,7,9);g.fillStyle='#7fd1a8';g.fillRect(X+22,Y+14,5,2);break;
+   case 'e':marble();g.fillStyle='#0a0d15';g.fillRect(X,Y+6,TS,26);g.fillStyle='#1b2a44';g.fillRect(X+2,Y+8,28,24);break;
+  }
+}
+function drawObj(o,time){
+  const X=o.x*TS,Y=o.y*TS,g=ctx;
+  const crate=()=>{g.fillStyle='#14101c';g.fillRect(X+2,Y+4,28,26);g.fillStyle='#8a6034';g.fillRect(X+4,Y+6,24,22);g.fillStyle='#6b4a28';g.fillRect(X+4,Y+15,24,3);g.fillRect(X+14,Y+6,3,22);g.fillStyle='#a07240';g.fillRect(X+4,Y+6,24,2)};
+  const desk=()=>{g.fillStyle='#14101c';g.fillRect(X,Y+6,TS,24);g.fillStyle='#6e4b2c';g.fillRect(X,Y+8,TS,18);g.fillStyle='#8a6038';g.fillRect(X,Y+8,TS,3);g.fillStyle='#3a2a1a';g.fillRect(X+2,Y+26,4,4);g.fillRect(X+26,Y+26,4,4)};
+  const paperOn=(seen)=>{g.fillStyle='#f4efe1';g.fillRect(X+8,Y+10,16,12);g.fillStyle='#8a7a5a';for(let i=0;i<3;i++)g.fillRect(X+10,Y+13+i*3,12,1);if(!seen&&Math.floor(time/400)%2){g.fillStyle='#f2c66d';g.fillRect(X+26,Y+4,4,4)}};
+  switch(o.k){
+   case 'crate':crate();break;
+   case 'crateNote':crate();g.fillStyle='#f4efe1';g.fillRect(X+8,Y+8,14,12);g.fillStyle='#8a7a5a';for(let i=0;i<3;i++)g.fillRect(X+10,Y+11+i*3,10,1);
+     if(!(o.id==='noteA'?D.notes.includes('A'):D.notes.includes('B'))&&Math.floor(time/400)%2){g.fillStyle='#f2c66d';g.fillRect(X+26,Y+2,4,4)}break;
+   case 'barrel':g.fillStyle='#14101c';g.fillRect(X+5,Y+3,22,27);g.fillStyle='#6e4b2c';g.fillRect(X+7,Y+5,18,23);g.fillStyle='#3a3f4a';g.fillRect(X+7,Y+9,18,2);g.fillRect(X+7,Y+22,18,2);g.fillStyle='#8a6038';g.fillRect(X+9,Y+5,14,3);break;
+   case 'lamp':g.fillStyle='#0d1018';g.fillRect(X+14,Y+8,4,22);g.fillRect(X+10,Y+28,12,3);g.fillStyle='#14101c';g.fillRect(X+10,Y+1,12,10);g.fillStyle='#ffd27a';g.fillRect(X+12,Y+3,8,6);break;
+   case 'clock':g.fillStyle='#14101c';g.fillRect(X+6,Y+4,20,22);g.fillStyle='#e9e2cf';g.fillRect(X+8,Y+6,16,18);g.fillStyle='#14101c';g.fillRect(X+15,Y+8,2,8);g.fillRect(X+11,Y+15,5,2);g.fillStyle='#d8b04a';g.fillRect(X+14,Y+26,4,5);break;
+   case 'safe':g.fillStyle='#14101c';g.fillRect(X+3,Y+3,26,27);g.fillStyle=D.safeOpen?'#2a2f3a':'#4a5160';g.fillRect(X+5,Y+5,22,23);g.fillStyle='#c9ced8';g.fillRect(X+12,Y+12,8,8);g.fillStyle='#14101c';g.fillRect(X+15,Y+12,2,4);break;
+   case 'boat':g.fillStyle='#14101c';g.fillRect(X-10,Y+8,52,18);g.fillStyle='#6e4b2c';g.fillRect(X-8,Y+10,48,14);g.fillStyle='#8a6038';g.fillRect(X-8,Y+10,48,3);g.fillStyle='#4a3020';g.fillRect(X+4,Y+14,4,10);g.fillRect(X+22,Y+14,4,10);break;
+   case 'sign':g.fillStyle='#14101c';g.fillRect(X+3,Y+6,26,16);g.fillStyle='#8a6038';g.fillRect(X+5,Y+8,22,12);g.fillStyle='#3a2a1a';g.fillRect(X+8,Y+12,16,2);g.fillRect(X+8,Y+16,12,2);break;
+   case 'board':g.fillStyle='#14101c';g.fillRect(X-6,Y+2,44,26);g.fillStyle='#9a7448';g.fillRect(X-4,Y+4,40,22);for(let i=0;i<4;i++){g.fillStyle='#f4efe1';g.fillRect(X-1+i*10,Y+7+(i%2)*4,8,10);g.fillStyle='#d9573b';g.fillRect(X+2+i*10,Y+7+(i%2)*4,2,2)}break;
+   case 'plaque':g.fillStyle='#14101c';g.fillRect(X+4,Y+6,24,18);g.fillStyle='#c9a640';g.fillRect(X+6,Y+8,20,14);g.fillStyle='#7a6020';g.fillRect(X+9,Y+12,14,2);g.fillRect(X+9,Y+16,10,2);break;
+   case 'paper':desk();paperOn(D.docs.includes(o.id));break;
+   case 'desk':desk();if(o.id==='diary'){g.fillStyle='#5b2a2a';g.fillRect(X+8,Y+10,16,12);g.fillStyle='#c9a640';g.fillRect(X+15,Y+10,2,12)}else paperOn(D.docs.includes(o.id));break;
+   case 'cabinet':g.fillStyle='#14101c';g.fillRect(X+4,Y+1,24,30);g.fillStyle='#5d6576';g.fillRect(X+6,Y+3,20,26);g.fillStyle='#3e4554';g.fillRect(X+6,Y+11,20,2);g.fillRect(X+6,Y+20,20,2);g.fillStyle='#c9ced8';g.fillRect(X+13,Y+6,6,2);g.fillRect(X+13,Y+15,6,2);g.fillRect(X+13,Y+24,6,2);break;
+   case 'shelf':g.fillStyle='#14101c';g.fillRect(X+1,Y,30,31);g.fillStyle='#4e3420';g.fillRect(X+3,Y+2,26,27);for(let r=0;r<3;r++)for(let i=0;i<5;i++){g.fillStyle=['#8a2b2b','#2d4370','#4f6b45','#c9a640','#6e4a2b'][(i+r+o.x)%5];g.fillRect(X+4+i*5,Y+3+r*9,4,7)}break;
+   case 'globe':g.fillStyle='#14101c';g.fillRect(X+14,Y+20,4,8);g.fillRect(X+9,Y+27,14,3);g.beginPath();g.arc(X+16,Y+13,11,0,7);g.fill();g.fillStyle='#2d6b8f';g.beginPath();g.arc(X+16,Y+13,9,0,7);g.fill();g.fillStyle='#4f8a55';const s=Math.floor(time/200)%18;g.fillRect(X+8+(s%14),Y+8,5,4);g.fillRect(X+10+((s+6)%12),Y+14,6,4);break;
+   case 'mailbox':g.fillStyle='#14101c';g.fillRect(X+6,Y+4,20,26);g.fillStyle='#c9a640';g.fillRect(X+8,Y+6,16,22);g.fillStyle='#14101c';g.fillRect(X+10,Y+10,12,3);if(!D.docs.includes('sealed')&&Math.floor(time/400)%2){g.fillStyle='#f4efe1';g.fillRect(X+24,Y+2,4,4)}break;
+   case 'statue':g.fillStyle='#14101c';g.fillRect(X+6,Y+22,20,9);g.fillRect(X+10,Y+2,12,22);g.fillStyle='#8a8f9c';g.fillRect(X+8,Y+24,16,6);g.fillRect(X+12,Y+4,8,19);g.fillStyle='#a9aebb';g.fillRect(X+12,Y+4,3,19);break;
+   case 'plant':g.fillStyle='#14101c';g.fillRect(X+9,Y+18,14,12);g.fillStyle='#8a4a2a';g.fillRect(X+11,Y+20,10,9);g.fillStyle='#3f7a4a';g.fillRect(X+6,Y+6,8,12);g.fillRect(X+18,Y+5,8,13);g.fillRect(X+12,Y+2,8,16);break;
+   case 'tablet':{const seen=D.docs.includes(o.id);g.fillStyle='#14101c';g.fillRect(X+5,Y+1,22,30);g.fillStyle='#8a8f9c';g.fillRect(X+7,Y+3,18,26);g.fillStyle='#a9aebb';g.fillRect(X+7,Y+3,18,3);g.fillStyle='#c9a640';g.fillRect(X+10,Y+7,12,11);g.fillStyle='#14101c';g.font='bold 11px Nunito';g.textAlign='center';g.fillText(o.id==='practice'?'0':o.id.slice(1),X+16,Y+16);g.textAlign='left';g.fillStyle='#4a4f5c';for(let i=0;i<3;i++)g.fillRect(X+10,Y+20+i*3,12-(i%2)*4,2);if(!seen&&Math.floor(time/400)%2){g.fillStyle='#f2c66d';g.fillRect(X+26,Y+1,4,4)}break}
+   case 'pedestal':g.fillStyle='#14101c';g.fillRect(X+6,Y+12,20,19);g.fillStyle='#6c7486';g.fillRect(X+8,Y+14,16,16);g.fillStyle='#f4efe1';g.fillRect(X+5,Y+4,22,10);g.fillStyle='#8a6038';g.fillRect(X+3,Y+4,3,10);g.fillRect(X+26,Y+4,3,10);g.fillStyle='#14101c';g.font='bold 9px Nunito';g.fillText(o.id[0].toUpperCase(),X+13,Y+12);break;
+   case 'torch':{g.fillStyle='#14101c';g.fillRect(X+14,Y+12,4,14);g.fillStyle='#5a3f28';g.fillRect(X+12,Y+22,8,4);const f=Math.floor(time/120+o.x)%3;g.fillStyle='#ff8a3a';g.fillRect(X+12-f%2,Y+4+f,8,9);g.fillStyle='#ffd27a';g.fillRect(X+14,Y+7+f,4,5);break}
+   case 'chest':g.fillStyle='#14101c';g.fillRect(X+3,Y+8,26,22);g.fillStyle='#6e4b2c';g.fillRect(X+5,Y+10,22,18);g.fillStyle='#c9a640';g.fillRect(X+5,Y+16,22,2);g.fillRect(X+14,Y+14,4,6);break;
+   case 'cat':g.drawImage(sprite('cat'),X,Y+Math.round(Math.sin(time/500)));break;
+   case 'npc':{const s=sprite(o.id==='broker'?'left':o.id==='prof'?'up':'down',NPCPAL[o.id]);g.drawImage(s,X,Y);
+     if(o.id==='broker'){g.fillStyle='#e9e2cf';g.font='bold 13px Nunito';g.fillText('z',X+22,Y+6-((time/300)%6))}
+     if(o.id==='prof'){g.fillStyle='#f2c66d';g.font='bold 18px Nunito';if(!D.profs[D.level])g.fillText('?',X+24,Y+8+Math.round(Math.sin(time/250)*2))}
+     if(o.id==='guard'&&!D.l2.guard){g.fillStyle='#f2c66d';g.font='bold 18px Nunito';g.fillText('!',X+26,Y+8)}
+     break}
+  }
+}
+function drawLighthouse(time){
+  const g=ctx,X=18*TS;
+  g.fillStyle='#14101c';g.fillRect(X+22,4,52,4*TS-4);
+  for(let i=0;i<6;i++){g.fillStyle=i%2?'#c0412e':'#e9e2cf';g.fillRect(X+26,40+i*14,44,14)}
+  g.fillStyle='#14101c';g.fillRect(X+14,26,68,12);g.fillStyle='#3a3f4a';g.fillRect(X+16,28,64,8);
+  g.fillStyle='#ffe7a3';g.fillRect(X+34,6,28,18);g.fillStyle='#14101c';g.fillRect(X+30,2,36,4);
+  for(let i=0;i<6;i++){const bx=X+18+i*11;g.fillStyle='#14101c';g.fillRect(bx,36,9,11);g.fillStyle='#d8b04a';g.fillRect(bx+1,37,7,8);g.fillStyle='#8a6a20';g.fillRect(bx+3,45,3,2)}
+  g.fillStyle='#14101c';g.fillRect(X+40,4*TS-22,16,22);
+}
+function render(time){
+  const g=ctx;g.imageSmoothingEnabled=false;const lv=curLv();
+  for(let y=0;y<16;y++)for(let x=0;x<24;x++)drawTile(x,y,lv.map[y][x],time);
+  if(D.level===1)drawLighthouse(time);
+  const os=objsNow();
+  const items=os.map(o=>({y:o.y,f:()=>drawObj(o,time)}));
+  const p=playerPos(time);
+  items.push({y:p.y+.01,f:()=>{const dir=player.dir;const name=dir==='right'?'left':dir;const s=sprite(name,null,dir==='right');const bob=player.moving?(Math.floor(time/120)%2):0;g.drawImage(s,Math.round(p.x*TS),Math.round(p.y*TS)-bob)}});
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+  const o=octx;o.globalCompositeOperation='source-over';o.clearRect(0,0,768,512);o.fillStyle=`rgba(3,7,20,${lv.dark})`;o.fillRect(0,0,768,512);
+  o.globalCompositeOperation='destination-out';
+  const flick=Math.sin(time/90)*6;
+  const L=(D.level===1?os.filter(q=>q.k==='lamp').map(q=>[q.x+.5,q.y+.2,95]):D.level===3?os.filter(q=>q.k==='torch').map(q=>[q.x+.5,q.y+.5,105+flick]):[]).concat(lv.lights(),[[p.x+.5,p.y+.5,80]]);
+  for(const [lx,ly,r] of L){const gr=o.createRadialGradient(lx*TS,ly*TS,4,lx*TS,ly*TS,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=gr;o.beginPath();o.arc(lx*TS,ly*TS,r,0,7);o.fill()}
+  if(D.level===1){const a=Math.sin(time/2200)*0.9+Math.PI*0.85,cx=19.5*TS,cy=14;o.fillStyle='rgba(0,0,0,0.55)';o.beginPath();o.moveTo(cx,cy);o.arc(cx,cy,620,a-0.09,a+0.09);o.closePath();o.fill()}
+  g.drawImage(ov,0,0);
+  g.globalCompositeOperation='lighter';
+  for(const [lx,ly,r] of L.slice(0,-1)){const gr=g.createRadialGradient(lx*TS,ly*TS,2,lx*TS,ly*TS,r*.7);gr.addColorStop(0,'rgba(255,190,90,0.14)');gr.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gr;g.beginPath();g.arc(lx*TS,ly*TS,r*.7,0,7);g.fill()}
+  g.globalCompositeOperation='source-over';
+  if(D.level===1)for(let i=0;i<5;i++){const fx=((time/60+i*190)%1000)-120,fy=60+i*95;g.fillStyle='rgba(160,180,210,0.045)';g.beginPath();g.ellipse(fx,fy,150,26,0,0,7);g.fill()}
+}
+
+/* movement */
+const held=new Set();
+function playerPos(time){if(!player.moving)return{x:player.x,y:player.y};const t=Math.min(1,Math.max(0,(time-player.t0)/STEP_MS));return{x:player.fx+(player.x-player.fx)*t,y:player.fy+(player.y-player.fy)*t}}
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function busy(){return modalOpen||dlgQ.length>0}
+/* grid movement, Pokemon-style:
+   - a quick tap in a NEW direction only turns; holding (TURN_HOLD ms) starts walking
+   - tapping the direction you already face takes exactly one step
+   - steps chain back-to-back with no frame gap while a key is held
+   - if the key is released just as a chained step begins, that step is cancelled (no overshoot) */
+const STEP_MS=160,TURN_HOLD=110,CANCEL_MS=55;
+function tryStep(dir,start,chained){
+  const [dx,dy]=DIRS[dir];if(!walkable(player.x+dx,player.y+dy))return false;
+  player.fx=player.x;player.fy=player.y;player.x+=dx;player.y+=dy;player.t0=start;player.moving=true;player.chained=chained;return true;
+}
+function update(time){
+  const dir=[...held].pop();
+  if(player.moving){
+    if(player.chained&&!held.has(player.dir)&&time-player.t0<CANCEL_MS){player.x=player.fx;player.y=player.fy;player.moving=false;return}
+    if(time-player.t0<STEP_MS)return;
+    const end=player.t0+STEP_MS;player.moving=false;D.x=player.x;D.y=player.y;player.lastEnd=end;
+    if(dir&&!busy()){
+      if(dir!==player.dir){player.dir=dir;D.dir=dir}
+      if(tryStep(dir,Math.max(end,time-30),true))return;
+    }
+    return;
+  }
+  if(!dir||busy())return;
+  if(dir!==player.dir){
+    player.dir=dir;D.dir=dir;
+    if(time-(player.lastEnd||0)<60){tryStep(dir,time,true);return}
+    player.turnT=time;return;
+  }
+  if(player.turnT&&time-player.turnT<TURN_HOLD)return;
+  player.turnT=0;
+  tryStep(dir,time,false);
+}
+let lastSave=0;
+function loop(time){
+  update(time);render(time);
+  const now=Date.now();
+  $('#timeTxt').textContent='Time '+fmt(adjSecs(now));
+  if(now-lastSave>3000){persist();lastSave=now}
+  requestAnimationFrame(loop);
+}
+const rawSecs=now=>((D.end||now)-D.start)/1000;
+const adjSecs=now=>rawSecs(now)+D.wrong*300+D.hints*120-D.prof*180;
+const curStage=()=>D.level===1?D.stage:D.level===2?D.st2:D.st3;
+
+/* dialog system */
+let dlgQ=[];let typing=null;
+const dlg=$('#dlg');
+function say(pages){dlgQ=dlgQ.concat(pages);if(dlg.classList.contains('hide'))showPage()}
+function showPage(){
+  const p=dlgQ[0];if(!p){dlg.classList.add('hide');return}
+  dlg.classList.remove('hide');dlg.classList.toggle('thought',!!p.think);
+  dlg.innerHTML=(p.who?`<div class="who">${esc(p.who)}</div>`:'')+`<div class="txt"></div>`+(p.cipher?`<div class="cipher${p.pre?' keys2':''}">${esc(p.cipher)}</div>`:'')+(p.closeup?'<canvas class="closeup" width="110" height="75"></canvas>':'')+(p.choices?'<div class="ch"></div>':'<div class="more">&#9660;</div>');
+  if(p.closeup)p.closeup(dlg.querySelector('canvas').getContext('2d'));
+  if(p.choices){const ch=dlg.querySelector('.ch');p.choices.forEach(c=>{const b=document.createElement('button');b.textContent=c.label;b.onclick=e=>{e.stopPropagation();dlgQ.shift();dlg.classList.add('hide');showPage();c.fn&&c.fn()};ch.appendChild(b)});}
+  const el=dlg.querySelector('.txt');const full=p.text||'';let i=0;clearInterval(typing);
+  typing=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i%6===0&&i<full.length)AU.sfx(p.think?'think':'blip');if(i>=full.length){clearInterval(typing);typing=null;if(p.choices){const b=dlg.querySelector('.ch button');b&&b.focus()}}},16);
+  dlg.dataset.full=full;
+}
+function advance(){
+  const p=dlgQ[0];if(!p)return;
+  if(typing){clearInterval(typing);typing=null;dlg.querySelector('.txt').textContent=dlg.dataset.full;return}
+  if(p.choices)return;
+  dlgQ.shift();const after=p.then;showPage();if(after)after();
+}
+dlg.addEventListener('click',advance);
+
+/* closeups */
+function clockClose(g){g.fillStyle='#3a2a22';g.fillRect(0,0,110,75);g.fillStyle='#14101c';g.beginPath();g.arc(55,37,33,0,7);g.fill();g.fillStyle='#e9e2cf';g.beginPath();g.arc(55,37,30,0,7);g.fill();g.fillStyle='#14101c';
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.fillRect(55+Math.sin(a)*26-1,37-Math.cos(a)*26-1,i%3?2:4,i%3?2:4)}
+  g.font='bold 9px Nunito';g.fillText('12',50,18);g.fillText('3',76,41);g.fillText('6',53,64);g.fillText('9',30,41);
+  g.lineWidth=3;g.strokeStyle='#14101c';g.beginPath();g.moveTo(55,37);g.lineTo(55,13);g.stroke();
+  const a=7/12*Math.PI*2;g.lineWidth=4;g.beginPath();g.moveTo(55,37);g.lineTo(55+Math.sin(a)*16,37-Math.cos(a)*16);g.stroke()}
+function bellClose(g){g.fillStyle='#0b1220';g.fillRect(0,0,110,75);g.fillStyle='#3a3f4a';g.fillRect(0,12,110,6);g.fillStyle='#e9e2cf';g.fillRect(0,50,110,25);g.fillStyle='#c0412e';g.fillRect(0,62,110,13);
+  for(let i=0;i<6;i++){const x=6+i*17;g.fillStyle='#14101c';g.fillRect(x+6,18,3,5);g.fillRect(x,22,15,20);g.fillStyle='#d8b04a';g.fillRect(x+2,24,11,15);g.fillStyle='#f2dc8a';g.fillRect(x+3,25,3,9);g.fillStyle='#8a6a20';g.fillRect(x+6,40,3,4)}}
+
+/* interactions */
+const think=(id,text)=>{if(D.th.includes(id))return[];D.th.push(id);persist();return[{who:'You think...',text,think:true}]};
+function noteSeen(id){if(!D.notes.includes(id)){D.notes.push(id);persist();AU.sfx('item')}}
+function docSeen(id){if(!D.docs.includes(id)){D.docs.push(id);persist();AU.sfx('item')}}
+function showNote(id){const n=NOTES[id];return{who:n.title,text:n.key+' Read it to your Analyst:',cipher:n.cipher}}
+function showDoc(id,lead){const d=DOCS[id]();docSeen(id);return{who:d.title,text:lead||'Read it to your Analyst:',cipher:d.body,pre:d.mono}}
+function lockPrompt(title,desc,answer,digits,onOk){
+  openModal(`<h2>${esc(title)}</h2><p>${esc(desc)}</p><label for="lk">${digits?digits+'-digit code':'Password'}</label><input id="lk" ${digits?`inputmode="numeric" maxlength="${digits}"`:'maxlength="20"'} style="text-transform:uppercase"><p class="err" id="lke"></p><div class="row"><button class="gold" id="lkGo">Try it</button><button class="ghost" id="lkX">Step back</button></div>`);
+  const go=()=>{const v=norm($('#lk').value);if(v===answer){closeModal();AU.sfx('unlock');onOk()}else{AU.sfx('buzz');$('#lke').textContent=v?'Nothing happens. That is not it.':'Type something first.';mcard.classList.remove('shake');void mcard.offsetWidth;mcard.classList.add('shake')}};
+  $('#lkGo').onclick=go;$('#lkX').onclick=closeModal;$('#lk').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+}
+function interact(){
+  const [dx,dy]=DIRS[player.dir];const tx=player.x+dx,ty=player.y+dy;
+  const o=objsNow().find(q=>q.x===tx&&q.y===ty);
+  if(o)return D.level===1?objAct(o):D.level===2?objAct2(o):objAct3(o);
+  const t=tileAt(tx,ty);
+  if(D.level===2)return tileAct2(t);
+  if(D.level===3)return tileAct3(t);
+  if(t==='g'&&!D.gateOpen){say([{who:'Warehouse gate',text:'A heavy gate with a brass padlock. The plate reads: SPEAK THE WORD.'}].concat(think('gate','A word lock. One of those coded notes probably mentions this gate.'),[{text:'Try a word?',then:()=>lockPrompt('Warehouse gate','The padlock wants a word.','ANCHOR',0,()=>{D.gateOpen=true;if(D.stage<2)D.stage=2;persist();say([{text:'Click! The padlock falls open. The warehouse is unlocked.'}])})}]));return}
+  if(t==='G'){if(D.stage>=5){say([{who:'Harbor gate',text:'The gate stands open. The Town Hall waits beyond.',choices:[{label:'Go to the Town Hall',fn:enterLevel2},{label:'Stay on the docks'}]}]);return}
+    noteSeen('D');say([showNote('D')].concat(think('D',"No key on this one. Whoever locked it must have told their partner the shift somewhere else. That long letter, maybe?"),[{who:'Harbor gate',text:'The gate has a word lock. Whoever wrote this note knows the word.',then:()=>lockPrompt('Harbor gate','The lock wants a word.','FOGHORN',0,finishLevel1)}]));return}
+  if(t==='L'){say([{who:'Lighthouse',text:'Brass bells hang from the lighthouse gallery. You look up closely.',closeup:bellClose}].concat(think('bells','Funny place for so many bells. Better count them, a number like that could matter.'),[{text:'The keeper\'s door is locked. A sign says: KEEPER ONLY.'}]));return}
+  if(t==='w')say([{text:'Black water slaps against the dock.'}]);
+}
+function objAct(o){
+  switch(o.id){
+   case 'noteA':noteSeen('A');if(D.stage<1)D.stage=1;persist();say([showNote('A')].concat(think('A',"SHIFT 3... so every letter got pushed 3 places along the alphabet? My Analyst's wheel can push them back. No idea what it says yet... but there was a padlocked gate on that warehouse."),[{text:'Added to your Notebook. Get your Analyst to decode it.'}]));break;
+   case 'noteB':noteSeen('B');if(D.stage<3)D.stage=3;persist();say([showNote('B')].concat(think('B',"'The hour the clock stopped.' So the key is a time, not a number written down. There's a clock on the wall in here..."),[{text:'Added to your Notebook.'}]));break;
+   case 'crate':say([{text:'Cargo crates. Nailed shut and smelling of salt.'}]);break;
+   case 'tea':say([{text:'Tea crates stamped MARA TRADING CO.'}].concat(think('tea','Mara Trading Co. again. Whose name starts with M around here?')));break;
+   case 'barrel':say([{text:'Barrels of fish oil. Nothing hidden in here.'}]);break;
+   case 'lamp':say([{text:'A gas lamp hisses in the fog.'}]);break;
+   case 'boat':say([{text:'A rowboat, tied up badly. Someone left in a hurry.'}].concat(think('boat','Left in a hurry... towards the docks, or away from them?')));break;
+   case 'clock':say([{who:'Wall clock',text:'The clock has stopped. You look at it closely.',closeup:clockClose}].concat(think('clock','The long hand is straight up, so it stopped right on the hour. Which number is the short hand pointing at? That could be a shift.')));break;
+   case 'pawnsign':say([{who:'Sign',text:'OLD SAL\'S PAWN. We buy. We sell. We don\'t ask.'}]);break;
+   case 'whsign':say([{who:'Sign',text:'MARA TRADING CO. Warehouse 2. Keep out.'}].concat(think('whsign','A merchant\'s warehouse with a coded lock. What is she hiding in there?')));break;
+   case 'reyes':say([{who:'Captain Reyes',text:'Didn\'t see nothin\'. Some merchant and a clerk were whisperin\' by the crates earlier, that\'s all.'},{who:'Captain Reyes',text:'Ask the cat. That cat sees everything on these docks.'}].concat(think('reyes','A merchant and a clerk, whispering at midnight. I should remember that.')));break;
+   case 'broker':say([{who:'Old Sal',text:'Zzz... don\'t touch my safe... zzz...'}]);break;
+   case 'safe':
+     if(D.safeOpen){say([{text:'The safe is empty now. Evidence code for your Analyst: '+LETTER.code}]);break}
+     say([{who:'Safe',text:'A heavy iron safe with a 4-digit dial.'}].concat(think('safe','Four digits. Did one of those notes have numbers in it... maybe spelled out as words?'),[{text:'Try the dial?',then:()=>lockPrompt('Pawn shop safe','Turn the dial to four digits.','4719',4,()=>{D.safeOpen=true;D.evidence=true;if(D.stage<4)D.stage=4;persist();
+       say([{text:'The safe swings open. Inside: a long coded letter signed "M".'},{text:'Too long to read aloud. You photograph it. Your Analyst can load it in Case Files with this evidence code:',cipher:LETTER.code}].concat(think('letter',"No shift written anywhere on this one. But it's long... in a long English text some letters turn up far more than others. E is the usual winner."),[{text:'The code is saved in your Notebook.'}]))})}]));break;
+   case 'cat':catHint();break;
+   case 'prof':profTalk();break;
+  }
+}
+/* ----- Level 2 interactions ----- */
+function tileAct2(t){
+  if(t==='o'&&!D.l2.office){say([{who:'Office door',text:'HARBOR MASTER. A brass keypad wants 3 digits. A note taped below: "Code = last transfer amount."'}].concat(think('odoor','The last transfer... there must be a record of it somewhere downstairs. The records room?'),[{text:'Try a code?',then:()=>lockPrompt('Harbor Master\'s office','Three digits.',SMUDGE.code,3,()=>{D.l2.office=true;if(D.st2<3)D.st2=3;persist();say([{text:'Beep! The office door swings open.'}])})}]));return}
+  if(t==='v'){if(D.l2.vault){say([{who:'Ledger vault',text:'The vault door hangs open. Stone stairs lead down into the dark.',choices:[{label:'Go down into the vault',fn:enterLevel3},{label:'Not yet'}]}]);return}
+    say([{who:'Ledger vault',text:'A round steel door. A brass word lock is set into its centre.'}].concat(think('vault','Only someone Aldo trusts would know this word. Maybe somebody wrote to him about it?'),[{text:'Try a word?',then:()=>lockPrompt('Ledger vault','The lock wants a word.','TIDEWATER',0,finishLevel2)}]));return}
+  if(t==='e'){say([{text:'The doors back to the harbor. The answers are in here.'}]);return}
+  if(t==='#')say([{text:'Wood-panelled walls. Portraits of old harbor masters stare down at you.'}]);
+}
+function guardQuiz(i){
+  const Q=[
+   {q:'Question 1. Captain Reyes wants to send Aldo a secret that ONLY Aldo can read. Which key does Reyes lock it with?',a:1},
+   {q:'Question 2. Aldo wants to prove an order really came from him. Which key does he sign it with?',a:2},
+   {q:'Question 3. Which key can ANYONE use to check Aldo\'s signature?',a:1}];
+  if(i>=Q.length){D.l2.guard=true;if(D.st2<1)D.st2=1;docSeen('keys');persist();say([{who:'Guard',text:'Correct, all three. You know your keys. Go on through.'},{who:'Guard',text:'The public keys of everyone in this case are on the notice board, just east of me. Records room is west, Harbor Master\'s office is up the stairs on the right.'}]);return}
+  const opts=['Reyes\'s public key','Aldo\'s public key','Aldo\'s private key','Reyes\'s private key'];
+  say([{who:'Guard',text:Q[i].q,choices:opts.map((l,k)=>({label:l,fn:()=>{if(k===Q[i].a)guardQuiz(i+1);else{AU.sfx('wrong');say([{who:'Guard',text:'Wrong. Talk it over with your partner, then come back and start again.'}])}}}))}]);
+}
+function objAct2(o){
+  switch(o.id){
+   case 'guard':if(D.l2.guard){say([{who:'Guard',text:'The notice board with everyone\'s public keys is right there. Good luck, detective.'}]);break}
+     say([{who:'Guard',text:'Halt. Nobody goes upstairs tonight unless they understand keys. Answer my three questions. Ask your partner if you need to.'}].concat(think('guard','Public key, private key... one is shared with everyone, one is kept secret. Which one would I hand to a stranger?'),[{text:'Ready for his questions?',then:()=>guardQuiz(0)}]));break;
+   case 'board':say([showDoc('keys','Public keys are meant to be shared. Read them to your Analyst when needed:')].concat(think('board','Everyone\'s public key, pinned up for the whole town. So these can check a signature... but not make one.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'plaque':say([showDoc('plaque','A brass plaque above the records desk:')].concat(think('plaque','The official fingerprint of the real receipt. Any copy that was tampered with should give a different hash.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'r0':case 'r1':case 'r2':case 'r3':say([showDoc(o.id)].concat(think('receipts','These copies look almost the same. One sneaky letter would be easy to miss with my eyes... but not with a hash.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'cabinet':
+     if(D.l2.receipt){say([showDoc('smudge','The slip from the drawer. The middle digit is smudged:')]);break}
+     say([{who:'Filing cabinet',text:'A label says: FILE THE REAL RECEIPT 12 HERE. Which copy is the real one?',choices:[0,1,2,3].map(k=>({label:'Copy '+(k+1),fn:()=>{
+       if(k===REAL_RECEIPT){D.l2.receipt=true;if(D.st2<2)D.st2=2;persist();say([{text:'The drawer clicks open. Inside is a transfer slip with a smudged amount.'},showDoc('smudge','The middle digit is smudged, but the official hash survived:')].concat(think('smudge','I can\'t run a hash backwards to get the digit... but it\'s only one digit. Ten possibilities. We could just try them all.'),[{text:'The office door upstairs uses the transfer amount as its code.'}]))}
+       else{AU.sfx('wrong');say([{who:'Filing cabinet',text:'The drawer stays locked. That copy is a forgery. Check the hashes again.'},{who:'You think...',think:true,text:'Did we mix up the copies? One wrong character and the whole hash changes.'}])}}})).concat([{label:'Not yet'}])}]);break;
+   case 'order':say([showDoc('order','An order on Aldo\'s desk, with a signature:')].concat(think('order','If this signature checks out with someone\'s public key, their private key made it. So whose is it? And was that person even here tonight?'),[{text:'Ready to make your deduction about the signatures?',choices:[{label:'Make a deduction',fn:deduce},{label:'Not yet'}]}]));break;
+   case 'mara':say([showDoc('mara','Mara\'s signed statement, left on the desk:')].concat(think('mara','Home all night, she says. Funny, her name keeps coming up. If she really signed these exact words, her public key will agree.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'diary':say([{who:'Aldo\'s diary',text:'"Never write your private key where people look. I hid mine where the world turns."'},{text:'The last line is scribbled: "Tonight I sleep at the lighthouse. Back at dawn."'}].concat(think('diary','Where the world turns... something round that spins. And if Aldo was at the lighthouse all night, who was using his desk?')));break;
+   case 'globe':docSeen('sk');persist();say([{who:'Globe',text:'You spin the globe. Scratched inside the base, in tiny letters:',cipher:KEYS.ALDO.sk},{text:'Aldo\'s PRIVATE key. Anyone who has this can sign as Aldo and open letters sealed for him. Saved to your Notebook.'}].concat(think('globe','Scratched where anyone could find it. If someone copied this, they could be Aldo as far as any signature checker knows.')));break;
+   case 'mailbox':docSeen('sealed');persist();say([{who:'Mailbox',text:'A sealed letter addressed to the Harbor Master. It is locked with Aldo\'s public key. Too long to read aloud, so you photograph it. Evidence code for your Analyst:',cipher:SEALED.code},{text:'Saved to your Notebook.'}].concat(think('mailbox','Sealed with Aldo\'s public key, so only Aldo\'s private key opens it. Where would he keep that?')));break;
+   case 'shelf':say([{text:'Shelves of old ledgers and harbor records.'}]);break;
+   case 'statue':say([{text:'A marble statue of the town\'s founder, holding a ledger.'}]);break;
+   case 'plant':say([{text:'A potted palm. Nothing hidden in the soil.'}]);break;
+   case 'tobias':say([{who:'Tobias, the clerk',text:'I... I was asked to meet someone here at midnight. I waited outside. I never went in, I swear!'},{who:'Tobias, the clerk',text:'Mara said she needed the ledger key. I didn\'t give it to her. Check the signatures if you don\'t believe me.'}].concat(think('tobias','He\'s shaking. Nervous because he\'s guilty, or because he knows who is?')));break;
+   case 'cat':catHint();break;
+   case 'prof':profTalk();break;
+  }
+}
+function deduce(){
+  if(D.l2.signer){say([{text:'You already worked it out: Aldo\'s key signed the order, and Mara\'s statement was changed after she signed it.'}]);return}
+  const fail=()=>{AU.sfx('wrong');say([{text:'That doesn\'t fit the evidence. Check the signatures with your Analyst again.'}])};
+  say([{who:'Deduction 1 of 2',text:'Whose private key signed the order?',choices:['Aldo','Mara','Tobias','Reyes'].map((n,k)=>({label:n+'\'s key',fn:()=>{if(k!==0)return fail();
+    say([{who:'Deduction 2 of 2',text:'Mara\'s statement says she was home all night. What does the Signature Checker say with Mara\'s public key?',choices:[{label:'VALID: she was home',fn:fail},{label:'NOT VALID: the words were changed after signing',fn:()=>{D.l2.signer=true;if(D.st2<4)D.st2=4;persist();
+      say([{who:'Case notes',text:'The order checks out with Aldo\'s public key, so it was signed with Aldo\'s PRIVATE key.'},{who:'Case notes',text:'But Aldo\'s diary says he slept at the lighthouse tonight. Someone else used his private key. Where did he keep it?'},{who:'Case notes',text:'And Mara\'s statement was edited after she signed it. Her alibi is fake.'}])}},{label:'NOT VALID: Tobias signed it',fn:fail}]}])}}))}]);
+}
+function catHint(){
+  const st=Math.min(curStage(),4),key=D.level+'-'+st;
+  if(curStage()>=5){say([{who:'Harbor cat',text:'Prrrr. (The cat looks proud of you.)'}]);return}
+  const lv=D.hintLv[key]||0;
+  if(lv>=3){say([{who:'Harbor cat',text:'Mrrp. (No more hints for this step.) Last one: '+HINTS[D.level][st][2]}]);return}
+  say([{who:'Harbor cat',text:(D.level===2?'The harbor cat followed you inside! ':'')+'Mrrow? Get a hint? It adds 2 minutes to your time.',choices:[{label:'Yes, hint please',fn:()=>{D.hints++;D.hintLv[key]=lv+1;persist();AU.sfx('hint');say([{who:'Hint '+(lv+1)+' of 3',text:HINTS[D.level][st][lv]}])}},{label:'No thanks'}]}]);
+}
+function profTalk(){
+  const L=D.level;
+  if(D.profs[L]){say([{who:'The Professor',text:L===1?'Splendid work on my pier puzzle! Remember: in that long letter, the coded letter P stands for E.':L===2?'Well poured! Remember: Harbor Master Aldo always hid his secrets inside his globe.':'Well weighed! Remember: the Guild\'s clerk left Mara\'s shop with a heavy purse.'}]);return}
+  say([{who:'The Professor',text:L===1?'Ah, a young detective! Every puzzle has an answer. Solve mine and I shall share something I overheard tonight.':L===2?'We meet again! I have a fresh puzzle, and a secret about the Harbor Master as a prize.':'Down here too? Then you deserve my hardest puzzle. The prize: something I saw at the Guild.'},{who:'The Professor',text:'Solving it also takes 3 minutes off your time. Shall we?',choices:[{label:'Show me the puzzle',fn:L===1?pierPuzzle:L===2?inkPuzzle:coinPuzzle},{label:'Maybe later'}]}]);
+}
+function profWin(lines){AU.sfx('win');D.profs[D.level]=1;D.prof=Object.keys(D.profs).length;persist();closeModal();say(lines.concat([{text:'3 minutes taken off your time!'}]))}
+function pierPuzzle(){
+  let left=[1,2,5,10],right=[],lantern='L',t=0,sel=[],log=[];
+  const draw=()=>{
+    const chip=(n,s)=>`<button class="smug ${sel.includes(n)?'sel':''}" data-n="${n}" ${s!==lantern?'disabled':''}>${n} min</button>`;
+    mcard.innerHTML=`<h2>Puzzle 001: The Midnight Pier</h2>
+    <p>Four smugglers must cross a rotting pier before the patrol arrives in <b>17 minutes</b>. It is pitch dark and they have <b>one lantern</b>. At most <b>two</b> can cross at once, they must carry the lantern, and a pair walks at the <b>slower</b> one's speed.</p>
+    <div class="pier"><div class="bank"><h3>Dock</h3>${left.map(n=>chip(n,'L')).join('')}${lantern==='L'?'<div class="lantern">Lantern is here</div>':''}</div>
+    <div class="planks" aria-hidden="true">${lantern==='L'?'&gt;':'&lt;'}</div>
+    <div class="bank safe"><h3>Safe side</h3>${right.map(n=>chip(n,'R')).join('')}${lantern==='R'?'<div class="lantern">Lantern is here</div>':''}</div></div>
+    <p>Time used: <b style="color:var(--gold)">${t} / 17 min</b> · Pick ${lantern==='L'?'1 or 2 to cross':'1 or 2 to walk back'}.</p>
+    <p class="err" id="pz"></p><div class="log">${log.map(esc).join('<br>')}</div>
+    <div class="row" style="margin-top:10px"><button class="gold" id="pGo" ${sel.length?'':'disabled'}>${lantern==='L'?'Cross':'Walk back'}</button><button id="pR">Reset</button><button class="ghost" id="pX">Leave puzzle</button></div>`;
+    mcard.querySelectorAll('.smug').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(sel.includes(n))sel=sel.filter(q=>q!==n);else if(sel.length<2)sel.push(n);draw()});
+    $('#pR').onclick=()=>{left=[1,2,5,10];right=[];lantern='L';t=0;sel=[];log=[];draw()};
+    $('#pX').onclick=()=>{closeModal()};
+    $('#pGo').onclick=()=>{
+      const cost=Math.max(...sel);t+=cost;
+      if(lantern==='L'){left=left.filter(n=>!sel.includes(n));right=right.concat(sel).sort((a,b)=>a-b);log.push(`${sel.join(' + ')} cross (${cost} min)`);lantern='R'}
+      else{right=right.filter(n=>!sel.includes(n));left=left.concat(sel).sort((a,b)=>a-b);log.push(`${sel.join(' + ')} walk back (${cost} min)`);lantern='L'}
+      sel=[];D.profTries++;
+      if(t>17){draw();$('#pz').textContent='The patrol arrives! Caught at '+t+' minutes. Press Reset and think again.';mcard.querySelectorAll('.smug,#pGo').forEach(b=>b.disabled=true);return}
+      if(!left.length){profWin([{who:'The Professor',text:'Marvellous! All four across in '+t+' minutes. The trick: send the two slowest together.'},{who:'The Professor',text:'Now, what I overheard: a merchant bragged that in her long letter, the coded letter P stands for E. Make of that what you will.'}]);return}
+      draw();
+    };
+  };
+  openModal('');draw();
+}
+function inkPuzzle(){
+  const cap=[8,5,3];let v=[8,0,0],sel=-1,moves=0,log=[];
+  const draw=()=>{
+    mcard.innerHTML=`<h2>Puzzle 002: The Ink Merchant</h2>
+    <p>A merchant must split <b>8 litres</b> of ink equally between two buyers: <b>4 litres and 4 litres</b>. He has only three jugs with no markings: <b>8, 5 and 3 litres</b>. Click a jug to pour from, then a jug to pour into. You pour until the source is empty or the target is full.</p>
+    <div class="jugs">${v.map((x,i)=>`<button class="jug ${sel===i?'sel':''}" data-i="${i}" aria-label="${cap[i]} litre jug holding ${x}"><div class="glass" style="height:${cap[i]*18}px"><div class="ink" style="height:${x*18}px"></div></div><span>${x} / ${cap[i]} L</span></button>`).join('')}</div>
+    <p>Pours: <b style="color:var(--gold)">${moves}</b>${sel>=0?' · now pick a jug to pour into':''}</p><div class="log">${log.map(esc).join('<br>')}</div>
+    <div class="row" style="margin-top:10px"><button id="iR">Reset</button><button class="ghost" id="iX">Leave puzzle</button></div>`;
+    mcard.querySelectorAll('.jug').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(sel<0){if(v[i]>0)sel=i;draw();return}
+      if(sel===i){sel=-1;draw();return}
+      const amt=Math.min(v[sel],cap[i]-v[i]);if(amt>0){v[sel]-=amt;v[i]+=amt;moves++;log.push(`${cap[sel]} L jug into ${cap[i]} L jug (${amt} L)`)}sel=-1;
+      if(v[0]===4&&v[1]===4){profWin([{who:'The Professor',text:'Four and four, in '+moves+' pours! Splendid.'},{who:'The Professor',text:'Now my secret: Harbor Master Aldo always hid important things inside his globe. Has anyone been spinning it lately?'}]);return}
+      draw()});
+    $('#iR').onclick=()=>{v=[8,0,0];sel=-1;moves=0;log=[];draw()};
+    $('#iX').onclick=closeModal;
+  };
+  openModal('');draw();
+}
+/* ----- Level 3 interactions ----- */
+function enterLevel3(){AU.play(3);
+  D.level=3;const s=LV[3].start;D.x=s[0];D.y=s[1];D.dir='down';player.x=player.fx=s[0];player.y=player.fy=s[1];player.dir='down';player.moving=false;persist();
+  say([{who:'The Ledger Vault, 3:15 a.m.',text:'Torches gutter in the cold. Below the Town Hall, the town\'s ledger is carved into a chain of stone tablets, each one sealed with a hash.'},{who:'Swap seats!',text:'New level: swap seats again. Analyst: type the level code BEACON in Case Files to unlock the Block Hasher.'},{text:'An iron gate blocks the chain hall. Read the plaque and the practice tablet first.'}].concat(think('enter3','If Mara changed the ledger down here, the tablets should show it. A hash never lies about its own block...')));
+}
+function tileAct3(t){
+  if(t==='x'&&!D.l3.gate){say([{who:'Chain gate',text:'An iron gate. Its lock has six brass dials, letters and digits. Engraved above: "Prove you can seal a block."'}].concat(think('gate3','Six characters... just like a short hash. The practice tablet, maybe?'),[{text:'Set the dials?',then:()=>lockPrompt('Chain gate','Six characters.',PRACTICE.hash,0,()=>{D.l3.gate=true;if(D.st3<1)D.st3=1;persist();say([{text:'The dials click into place and the gate swings open. Six stone tablets stand in a line beyond.'}])})}]));return}
+  if(t==='u'){say([{text:'The stairs lead back up to the Town Hall. The answer is down here.'}]);return}
+  if(t==='#')say([{text:'Cold stone. Water drips somewhere in the dark.'}]);
+}
+function objAct3(o){
+  switch(o.id){
+   case 'plaque3':say([{who:'Brass plaque',text:'HOW A BLOCK IS SEALED: Take the block NUMBER, its DATA and the HASH OF THE BLOCK BEFORE IT. Hash them together. Carve the result on the block.'}].concat(think('plaque3','So every block carries a piece of the one before it. If an early block changes, the later ones stop fitting...'),[{text:'The plaque adds: "The first block has no block before it. Its previous hash is 000000."'}]));break;
+   case 'practice':say([showDoc('practice','A small practice tablet. Its hash has been left blank:')].concat(think('practice','Block 0, this data, previous hash 000000. My Analyst can work out what should be carved here.'),[{text:'Saved to your Notebook.'}]));break;
+   case 't1':case 't2':case 't3':case 't4':case 't5':case 't6':say([showDoc(o.id,'Carved into the stone:')].concat(think('tabs','The carved hash is what the block SHOULD hash to. If someone changed the data afterwards, rebuilding the hash will give something else.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'bank':case 'chapel':case 'guild':say([showDoc(o.id,'A scroll copy of the ledger, kept outside the vault and brought down for safekeeping:')].concat(think('copies','Three copies kept in three different places. To fake the record you\'d have to change most of them, not just one.'),[{text:'Saved to your Notebook.'}]));break;
+   case 'chest':say([{text:'The Harbor Fund chest. It is lighter than it should be.'}]);break;
+   case 'torch':say([{text:'A torch, burning low.'}]);break;
+   case 'keeper':keeperTalk();break;
+   case 'aldo':accuse();break;
+   case 'cat':catHint();break;
+   case 'prof':profTalk();break;
+  }
+}
+function keeperTalk(){
+  const st=D.st3;
+  const no=()=>{AU.sfx('wrong');say([{who:'Vault Keeper',text:'No... that is not what the stones say. Check again with your partner.'}])};
+  if(st<1){say([{who:'Vault Keeper',text:'Prove you can seal a block first. The gate will tell you how.'}]);return}
+  if(st===1){say([{who:'Vault Keeper',text:'I am the Vault Keeper. Someone has been carving in my vault tonight. Which tablet has been tampered with?',choices:[1,2,3,4,5,6].map(n=>({label:'Block '+n,fn:()=>{if(n!==4)return no();
+    say([{who:'Vault Keeper',text:'Block 4. Its carved hash no longer matches what is written on it. But why didn\'t the thief just carve a new hash on it?',choices:[{label:'Nothing else would need to change',fn:no},{label:'Only block 5 would need changing',fn:no},{label:'Blocks 5 and 6 would stop matching too, so every block after it would need recarving',fn:()=>{if(D.st3<2)D.st3=2;persist();
+      say([{who:'Vault Keeper',text:'Exactly. Block 5 carries block 4\'s hash. Change block 4\'s hash, and block 5 breaks, then block 6. That is what makes it a chain.'},{who:'Vault Keeper',text:'Too much carving for one night. But the town keeps three more copies of this ledger. Check the scrolls in the east room. Did someone get to those too?'}])}}]}])}}))}]);return}
+  if(st===2){say([{who:'Vault Keeper',text:'Three copies: Bank, Chapel and Guild. Which one disagrees with the others?',choices:['Bank','Chapel','Guild'].map((n,k)=>({label:n,fn:()=>{if(k!==2)return no();if(D.st3<3)D.st3=3;persist();
+    say([{who:'Vault Keeper',text:'The Guild\'s copy. Someone rewrote it from block 4 onward, every hash recalculated. A perfect fake... but it is one copy against two.'},{who:'Vault Keeper',text:'When copies disagree, the town trusts the majority. So the Bank and Chapel copies hold the truth. Read their block 4, and tell me where that money really went.'}])}}))}]);return}
+  if(st===3){say([{who:'Vault Keeper',text:'According to the true record, where did the 347 coins in block 4 go?',choices:[{label:'Dock repairs',fn:no},{label:'Mara Trading Co',fn:()=>{if(D.st3<4)D.st3=4;persist();
+    say([{who:'Vault Keeper',text:'Mara Trading Co. The stones in my vault were changed to say "dock repairs", and the Guild\'s copy was rewritten to match.'},{text:'Footsteps on the stairs. Harbor Master Aldo hurries in, still smelling of the sea.'},{who:'Harbor Master Aldo',text:'I came the moment I heard! Detective, the Keeper says you have solved it. Come, tell me who did this.'}])}},{label:'The lighthouse keeper',fn:no},{label:'Tobias',fn:no}]}]);return}
+  say([{who:'Vault Keeper',text:st>=5?'The chain remembers everything. Well done, detective.':'Harbor Master Aldo is waiting for your accusation.'}]);
+}
+function accuse(){
+  if(D.st3>=5){say([{who:'Harbor Master Aldo',text:'Thanks to you, the ledger is true again. And I will never scratch my private key into a globe again.'}]);return}
+  const wrong=why=>{D.wrong++;persist();AU.sfx('wrong');say([{who:'Harbor Master Aldo',text:why+' That accusation does not hold up. (+5 minutes)'},{text:'Look through your Notebook with your partner, then present your case again.'}])};
+  const ev3=()=>say([{who:'Evidence 3 of 3: the vault',text:'What proves the ledger was changed to hide the money?',choices:[{label:'The Guild copy: every hash in it checks out',fn:()=>wrong('A copy can check out and still be a lie.')},{label:'Block 4: its carved hash no longer matches, and the Bank and Chapel copies show 347 coins to Mara Trading Co',fn:finishGame},{label:'The practice tablet',fn:()=>wrong('That was just practice.')}]}]);
+  const ev2=()=>say([{who:'Evidence 2 of 3: the Town Hall',text:'How did she get the vault key?',choices:[{label:'Tobias handed it to her',fn:()=>wrong('Reyes saw Tobias wait outside.')},{label:'She copied my private key from the globe, signed a forged order with it, and her own alibi fails its signature check',fn:ev3},{label:'Receipt copy 3 was a forgery',fn:()=>wrong('Copy 3 was the real one.')}]}]);
+  const ev1=()=>say([{who:'Evidence 1 of 3: the docks',text:'What shows she planned it?',choices:[{label:'The letter from "M" to Tobias in the pawn shop safe',fn:ev2},{label:'The rowboat tied up badly',fn:()=>wrong('A badly tied boat proves nothing.')},{label:'The stopped warehouse clock',fn:()=>wrong('The clock only held a cipher key.')}]}]);
+  say([{who:'Harbor Master Aldo',text:'Who took my private key and rewrote the town\'s ledger?',choices:[{label:'Mara, the merchant',fn:ev1},{label:'Tobias, the clerk',fn:()=>wrong('Tobias waited outside. He never went in.')},{label:'Captain Reyes',fn:()=>wrong('Reyes is the one who warned me.')},{label:'Harbor Master Aldo (you!)',fn:()=>wrong('Me? I was at the lighthouse all night!')}]}]);
+}
+function finishGame(){AU.sfx('fanfare');AU.stop();
+  D.st3=5;D.end=Date.now();persist();
+  say([{who:'Harbor Master Aldo',text:'Mara! Of course. She planned it in coded letters, stole my private key to forge my signature, and rewrote the ledger to hide 347 coins.'},{who:'Harbor Master Aldo',text:'But the chain remembered. One copy can be faked. The majority cannot. Port Pixel owes you, detectives.'},{who:'Case closed',text:'Caesar ciphers, hashes, signatures, keys and a chain of blocks. You used all of them tonight.'},{text:'Case closed!',then:showCode}]);
+}
+function coinPuzzle(){
+  const fresh=()=>{const c=[];for(let i=0;i<12;i++){c.push([i,'H']);c.push([i,'L'])}return c};
+  let pos=Array(12).fill(0),used=0,res=[],C=fresh();
+  const out=(c,Ls,Rs)=>{const [i,t]=c;if(Ls.includes(i))return t==='H'?'L':'R';if(Rs.includes(i))return t==='H'?'R':'L';return 'B'};
+  const said={L:'Left pan sinks: the left side is heavier.',R:'Right pan sinks: the right side is heavier.',B:'The scale balances.'};
+  const draw=msg=>{
+    const nL=pos.filter(p=>p===1).length,nR=pos.filter(p=>p===2).length,last=res[res.length-1];
+    mcard.innerHTML=`<h2>Puzzle 003: The Counterfeit Coin</h2>
+    <p>Twelve coins. One is fake, and it is either <b>heavier or lighter</b> than the rest. You may use the balance scale <b>only 3 times</b>. Find the fake <b>and</b> say whether it is heavier or lighter. No lucky guesses: your weighings have to prove it.</p>
+    <p class="muted">Click a coin once for the left pan (green), twice for the right pan (blue), three times to take it off. Both pans need the same number of coins.</p>
+    <div class="pans"><div class="pan ${last&&last.r==='L'?'down':last&&last.r==='R'?'up':''}">Left: ${nL}</div><div class="pan ${last&&last.r==='R'?'down':last&&last.r==='L'?'up':''}">Right: ${nR}</div></div>
+    <div class="coins">${pos.map((p,i)=>`<button class="coin ${p===1?'L':p===2?'R':''}" data-i="${i}" aria-label="Coin ${i+1}">${i+1}</button>`).join('')}</div>
+    <div class="row"><button class="gold" id="cW" ${used>=3||nL!==nR||nL===0?'disabled':''}>Weigh (${3-used} left)</button><button id="cClr">Clear pans</button><button id="cR">Start over</button></div>
+    <div class="log" style="margin-top:8px;max-height:none">${res.map((r,k)=>`Weighing ${k+1}: ${esc(r.l.map(x=>x+1).join(' '))} vs ${esc(r.rr.map(x=>x+1).join(' '))}. ${esc(said[r.r])}`).join('<br>')}</div>
+    <div class="grid2" style="margin-top:10px"><div><label for="cF">The fake is coin</label><select id="cF">${pos.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('')}</select></div><div><label for="cT">It is</label><select id="cT"><option value="H">heavier</option><option value="L">lighter</option></select></div></div>
+    <p class="err" id="cE">${esc(msg||'')}</p>
+    <div class="row"><button class="gold" id="cA">That's my answer</button><button class="ghost" id="cX">Leave puzzle</button></div>`;
+    mcard.querySelectorAll('.coin').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pos[i]=(pos[i]+1)%3;draw()});
+    $('#cClr').onclick=()=>{pos=Array(12).fill(0);draw()};
+    $('#cR').onclick=()=>{pos=Array(12).fill(0);used=0;res=[];C=fresh();draw()};
+    $('#cX').onclick=closeModal;
+    $('#cW').onclick=()=>{const Ls=[],Rs=[];pos.forEach((p,i)=>{if(p===1)Ls.push(i);if(p===2)Rs.push(i)});
+      const g={L:[],R:[],B:[]};C.forEach(c=>g[out(c,Ls,Rs)].push(c));
+      const best=Math.max(g.L.length,g.R.length,g.B.length);const opts=['L','R','B'].filter(k=>g[k].length===best);const r=opts[Math.floor(Math.random()*opts.length)];
+      C=g[r];used++;res.push({l:Ls,rr:Rs,r});pos=Array(12).fill(0);draw()};
+    $('#cA').onclick=()=>{const f=+$('#cF').value,t=$('#cT').value;const inC=C.some(c=>c[0]===f&&c[1]===t);
+      if(inC&&C.length===1)return profWin([{who:'The Professor',text:'Coin '+(f+1)+', '+(t==='H'?'heavier':'lighter')+'. Proven in '+used+' weighings! Bravo.'},{who:'The Professor',text:'My prize: I saw the Guild\'s clerk leaving Mara\'s shop with a heavy purse. I would not trust the Guild\'s copy of the ledger.'}]);
+      if(inC){const o=C.find(c=>!(c[0]===f&&c[1]===t));return draw('Not proven yet! From your weighings it could also be coin '+(o[0]+1)+' ('+(o[1]==='H'?'heavier':'lighter')+'). Start over and plan your weighings.')}
+      draw('That does not fit your weighings. Check the results again, or start over.')};
+  };
+  openModal('');draw();
+}
+function finishLevel1(){AU.sfx('fanfare');
+  noteSeen('D');D.stage=5;persist();
+  say([{text:'The lock clicks. The harbor gate creaks open.'},{who:'Case notes',text:'The letter was from "M" to Tobias: a midnight meeting at the town hall, while the Harbor Master sleeps at the lighthouse. Bring the ledger key...'},{text:'Level 1 solved!',then:showCode}]);
+}
+function enterLevel2(){AU.play(2);
+  D.level=2;const s=LV[2].start;D.x=s[0];D.y=s[1];D.dir='up';player.x=player.fx=s[0];player.y=player.fy=s[1];player.dir='up';player.moving=false;persist();
+  say([{who:'The Town Hall, 12:40 a.m.',text:'The Town Hall is quiet. Lamps still burn. Somewhere upstairs is the Harbor Master\'s office, and beyond it, the Ledger Vault.'},{who:'Swap seats!',text:'New level: the Detective and the Analyst swap seats now. Analyst: type the level code LANTERN in Case Files to unlock the Hash Lens, Signatures and Key Lock.'},{text:'A guard blocks the stairs. Talk to him first.'}]);
+}
+function finishLevel2(){AU.sfx('fanfare');
+  D.l2.vault=true;D.st2=5;persist();
+  say([{text:'The word lock turns. With a deep groan, the vault door rolls aside.'},{who:'Case notes',text:'Reyes saw Mara in Aldo\'s office copying something from the globe: Aldo\'s private key. With it she could sign orders as Aldo and read his sealed mail.'},{who:'Case notes',text:'She is headed for the Ledger Vault, where the town\'s records are chained together. Did she change them?'},{text:'Level 2 solved!',then:showCode}]);
+}
+function codeParts(){
+  if(D.level===1)return D.stage>=5?[1,0]:[0,D.stage];
+  if(D.level===2)return D.st2>=5?[2,0]:[1,D.st2];
+  return D.st3>=5?[3,0]:[2,D.st3];
+}
+function showCode(){
+  const [lv,st]=codeParts();const code=progressCode(lv,st,rawSecs(Date.now())+D.wrong*300,D.hints,D.prof);
+  const solved=st===0&&lv>0&&((D.level===1&&D.stage>=5)||(D.level===2&&D.st2>=5)||(D.level===3&&D.st3>=5));
+  const goNext=solved&&lv<3&&D.level===lv;
+  const next=lv===1&&solved?`<p class="okc">Next: press Continue to go to the Town Hall, and swap seats. Analyst unlock code for Level 2: <b>${LVCODE[2]}</b></p>`:lv===2&&solved?`<p class="okc">Next: press Continue to go down into the vault, and swap seats. Analyst unlock code for Level 3: <b>${LVCODE[3]}</b></p>`:lv===3?'<p class="okc">Case closed! Submit this final code on the leaderboard.</p>':'<p class="muted">Not finished yet. You can come back and get a new code any time.</p>';
+  openModal(`<h2>${lv===3?'Case closed!':solved?'Level '+lv+' solved!':'Progress code'}</h2>
+  <p>Team <b>${esc(save.team)}</b>: ${esc(save.s1)} & ${esc(save.s2)}</p>
+  <p>Time ${fmt(rawSecs(Date.now()))} · hints ${D.hints} (+${D.hints*2} min) · Professor puzzles ${D.prof} (-${D.prof*3} min)${D.wrong?` · wrong accusations ${D.wrong} (+${D.wrong*5} min)`:''} · <b>score time ${fmt(adjSecs(Date.now()))}</b></p>
+  <div class="code">${esc(code)}</div>
+  <p>Type this code, your team name and both names into the leaderboard on the TV, spelled the same as you typed them here.</p>
+  ${next}
+  <div class="row">${goNext?`<button class="gold" id="cGo">Continue to Level ${lv+1}</button><button class="ghost" id="cX">Stay here for now</button>`:'<button class="gold" id="cX">Close</button>'}</div>`);
+  $('#cX').onclick=closeModal;
+  if(goNext)$('#cGo').onclick=()=>{closeModal();lv===1?enterLevel2():enterLevel3()};
+}
+function notebook(){
+  const ns=D.notes.map(id=>NOTES[id]).filter(Boolean);
+  const lvDocs={2:['keys','plaque','r0','r1','r2','r3','smudge','order','mara','sk','sealed'],3:['practice','t1','t2','t3','t4','t5','t6','bank','chapel','guild']};
+  const ds=(lvDocs[D.level]||[]).filter(id=>D.docs.includes(id)).map(id=>DOCS[id]());
+  const l2old=D.level===3?lvDocs[2].filter(id=>D.docs.includes(id)).map(id=>DOCS[id]()):[];
+  const l1=`${ns.map(n=>`<h3 style="margin-top:12px">${esc(n.title)}</h3><p style="margin:2px 0">${esc(n.key)}</p><div class="cipher">${esc(n.cipher)}</div>`).join('')}${D.evidence?`<h3 style="margin-top:12px">Evidence code: safe letter</h3><div class="code">${LETTER.code}</div>`:''}`;
+  const l2=ds.map(d=>`<h3 style="margin-top:12px">${esc(d.title)}</h3><div class="cipher${d.mono?' keys2':''}" style="white-space:pre-wrap">${esc(d.body)}</div>`).join('');
+  const fmtD=a=>a.map(d=>`<h3 style="margin-top:12px">${esc(d.title)}</h3><div class="cipher${d.mono?' keys2':''}" style="white-space:pre-wrap">${esc(d.body)}</div>`).join('');
+  openModal(`<h2>Detective's notebook</h2>${D.level>=2?(l2||'<p class="muted">Nothing from this level yet.</p>')+(D.level===3?`<details style="margin-top:12px"><summary class="muted">Level 2 notes</summary>${fmtD(l2old)}</details>`:'')+`<details style="margin-top:12px"><summary class="muted">Level 1 notes</summary>${l1}</details>`:(l1||'<p class="muted">Nothing yet. Inspect things around the docks.</p>')}
+  <p class="muted">Goal: ${esc(OBJ[D.level][curStage()])}</p><div class="row"><button class="gold" id="nX">Close</button></div>`);
+  $('#nX').onclick=closeModal;
+}
+function startDet(){
+  $('#det').classList.remove('hide');AU.setRole('det');audioButtons($('#det .hud .row'));
+  if(!save.det)save.det=freshDet();D=migrate(save.det);persist();
+  cv=$('#cv');ctx=cv.getContext('2d');ov=document.createElement('canvas');ov.width=768;ov.height=512;octx=ov.getContext('2d');
+  player={x:D.x,y:D.y,dir:D.dir||'down',moving:false,fx:D.x,fy:D.y,t0:0};
+  const upd=()=>{$('#objTxt').textContent=OBJ[D.level][curStage()]};upd();setInterval(upd,500);
+  $('#btnNotebook').onclick=notebook;$('#btnCode').onclick=showCode;
+  document.addEventListener('keydown',e=>{
+    if(modalOpen){if(e.key==='Escape')closeModal();return}
+    const d=KEYMAP[e.code];
+    if(d){e.preventDefault();if(e.repeat&&held.has(d))return;held.delete(d);held.add(d);return}
+    if(['Space','Enter','KeyE','NumpadEnter'].includes(e.code)){e.preventDefault();if(dlgQ.length)advance();else if(!player.moving)interact()}
+  });
+  document.addEventListener('keyup',e=>{const d=KEYMAP[e.code];if(d)held.delete(d)});
+  window.addEventListener('blur',()=>held.clear());
+  if(D.level===1&&D.stage===0&&D.notes.length===0&&!D.seenIntro){D.seenIntro=true;say([{who:'Port Pixel, midnight',text:'Fog rolls over the docks. The Harbor Master\'s gold seal has vanished, and the town ledger looks... wrong.'},{who:'Port Pixel, midnight',text:'You are the new apprentice detective. Your Analyst has the Cipher Wheel. Search the docks for clues.'},{text:'Tip: the harbor cat gives hints (+2 min each). The Professor on the pier has a puzzle for you.'}])}
+  window.ppState=()=>({x:player.x,y:player.y,level:D.level,stage:curStage(),moving:player.moving,dlg:dlgQ.length,modal:modalOpen});
+  if(!(D.level===3&&D.st3>=5))AU.play(D.level);
+  requestAnimationFrame(loop);
+}
+
+/* =================== ANALYST =================== */
+let A;
+function startAna(){
+  $('#ana').classList.remove('hide');AU.setRole('ana');audioButtons($('#ana .hud .row'));
+  if(!save.ana)save.ana={};A=Object.assign({shift:3,charges:5,tick:Date.now(),docs:[],pad:'',lv2:false,lv3:false,hist:[],bhist:[]},save.ana);save.ana=A;persist();
+  $('#anaTeam').textContent=`${save.team} · ${save.s1} & ${save.s2}`;
+  document.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t))});
+  buildWheel();setShift(A.shift);
+  $('#sDown').onclick=()=>setShift(A.shift-1);$('#sUp').onclick=()=>setShift(A.shift+1);
+  $('#bDec').onclick=()=>run(-1);$('#bEnc').onclick=()=>run(1);
+  $('#cIn').oninput=countLetters;
+  $('#evGo').onclick=loadEvidence;$('#evIn').onkeydown=e=>{if(e.key==='Enter')loadEvidence()};
+  $('#lvGo').onclick=unlockLevel;$('#lvIn').onkeydown=e=>{if(e.key==='Enter')unlockLevel()};
+  $('#pad').value=A.pad||'';$('#pad').oninput=()=>{A.pad=$('#pad').value;persist()};
+  $('#hGo').onclick=doHash;$('#hIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doHash()}};
+  $('#sGo').onclick=checkSig;
+  $('#bGo').onclick=doBlock;
+  let kMode='U';const setMode=m=>{kMode=m;$('#kModeU').className=m==='U'?'gold':'';$('#kModeL').className=m==='L'?'gold':'';$('#kInL').textContent=m==='U'?'Sealed text':'Message to lock';$('#kKeyL').textContent=m==='U'?'Private key':'Receiver\'s public key';$('#kKey').placeholder=m==='U'?'SK-...':'PK-...';$('#kGo').textContent=m==='U'?'Unlock it':'Lock it';$('#kIn').style.textTransform=m==='U'?'none':'uppercase'};
+  $('#kModeU').onclick=()=>setMode('U');$('#kModeL').onclick=()=>setMode('L');
+  $('#kGo').onclick=()=>keyLock(kMode);
+  showL2();renderDocs();renderHist();renderBHist();tickBatt();setInterval(tickBatt,1000);
+}
+function showL2(){document.querySelectorAll('.l2').forEach(b=>b.classList.toggle('hide',!A.lv2));document.querySelectorAll('.l3').forEach(b=>b.classList.toggle('hide',!A.lv3))}
+function unlockLevel(){
+  const v=norm($('#lvIn').value);
+  if(v===LVCODE[2]){AU.sfx('unlock');A.lv2=true;persist();showL2();$('#lvErr').innerHTML='<span class="okc">Level 2 unlocked! New tools: Hash Lens, Signatures and Key Lock (tabs at the top).</span>';$('#lvIn').value='';return}
+  if(v===LVCODE[3]){AU.sfx('unlock');A.lv3=true;A.lv2=true;persist();showL2();$('#lvErr').innerHTML='<span class="okc">Level 3 unlocked! New tool: Block Hasher (tab at the top).</span>';$('#lvIn').value='';return}
+  $('#lvErr').textContent='That code does not unlock anything.';
+}
+function buildWheel(){
+  const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const ring=(r,size,col)=>L.map((c,i)=>{const a=i/26*Math.PI*2;return`<text x="${(Math.sin(a)*r).toFixed(1)}" y="${(-Math.cos(a)*r).toFixed(1)}" font-size="${size}" fill="${col}" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i/26*360).toFixed(2)} ${(Math.sin(a)*r).toFixed(1)} ${(-Math.cos(a)*r).toFixed(1)})">${c}</text>`}).join('');
+  const ticks=L.map((c,i)=>{const a=(i+.5)/26*Math.PI*2;return`<line x1="${Math.sin(a)*96}" y1="${-Math.cos(a)*96}" x2="${Math.sin(a)*146}" y2="${-Math.cos(a)*146}" stroke="#2b3754" stroke-width="1"/>`}).join('');
+  $('#wheel').innerHTML=`<circle r="146" fill="#1b2640" stroke="#e9e2cf" stroke-width="3"/>${ticks}<g font-family="JetBrains Mono" font-weight="700">${ring(130,17,'#e9e2cf')}</g>
+  <g id="inner"><circle r="112" fill="#f2c66d" stroke="#14101c" stroke-width="3"/><g font-family="JetBrains Mono" font-weight="700">${ring(98,15,'#14101c')}</g><circle r="80" fill="#14101c"/></g>
+  <circle r="80" fill="#14101c"/><text y="-8" font-family="Press Start 2P" font-size="12" fill="#f2c66d" text-anchor="middle">SHIFT</text><text id="wNum" y="22" font-family="Press Start 2P" font-size="28" fill="#e9e2cf" text-anchor="middle">3</text>
+  <path d="M0,-150 l-7,-0 l7,12 l7,-12z" fill="#d9573b"/>`;
+}
+function setShift(n){if(A&&n!==A.shift)AU.sfx('tick');
+  A.shift=((n%26)+26)%26;persist();
+  $('#sNum').textContent=A.shift;$('#wNum').textContent=A.shift;
+  $('#inner').style.transform=`rotate(${-A.shift/26*360}deg)`;
+  const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  $('#mapTbl').innerHTML=`<table><tr>${L.map(c=>`<td>${c}</td>`).join('')}</tr><tr>${L.map(c=>`<td>${caesar(c,A.shift)}</td>`).join('')}</tr></table><p class="muted" style="margin:4px 0 0">Top row = plain · gold row = coded. To decode by hand, find the coded letter in the gold row and read the letter above it.</p>`;
+}
+function tickBatt(){
+  const now=Date.now();
+  while(A.charges<5&&now-A.tick>=45000){A.charges++;A.tick+=45000}
+  if(A.charges>=5)A.tick=now;
+  $('#batt').innerHTML=Array.from({length:5},(_,i)=>`<span class="pip ${i<A.charges?'on':''}"></span>`).join('');
+  $('#battTxt').textContent=A.charges>=5?'Charges full (5).':`Charges: ${A.charges} of 5. Next charge in ${Math.ceil((45000-(now-A.tick))/1000)} s.`;
+  $('#bDec').disabled=$('#bEnc').disabled=A.charges<1;
+}
+function run(dir){
+  const t=$('#wIn').value.trim();if(!t){$('#wOut').textContent='Type the coded text first.';return}
+  if(A.charges<1)return;
+  if(A.charges>=5)A.tick=Date.now();
+  A.charges--;persist();tickBatt();AU.sfx('compute');
+  $('#wOut').textContent=caesar(t,dir*A.shift);
+}
+function countLetters(){
+  const t=$('#cIn').value.toUpperCase();const c={};for(const ch of t)if(ch>='A'&&ch<='Z')c[ch]=(c[ch]||0)+1;
+  const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]);const max=arr.length?arr[0][1]:1;
+  $('#bars').innerHTML=arr.map(([k,v],i)=>`<div class="bar ${i<2?'top':''}"><span>${k}</span><i style="width:${(v/max*100).toFixed(1)}%"></i><span>${v}</span></div>`).join('')||'<p class="muted">No letters yet.</p>';
+}
+function doHash(){
+  const t=$('#hIn').value;if(!msgNorm(t)){$('#hOut').textContent='------';$('#hFull').textContent='Type some text first.';return}
+  AU.sfx('compute');const full=sha256(msgNorm(t));$('#hOut').textContent=full.slice(0,6).toUpperCase();$('#hFull').textContent='Full hash: '+full.toUpperCase();
+  A.hist=[{t:msgNorm(t),h:full.slice(0,6).toUpperCase()}].concat((A.hist||[]).filter(x=>x.t!==msgNorm(t))).slice(0,10);persist();renderHist();
+}
+function doBlock(){
+  const n=$('#bNum').value.trim(),d=$('#bData').value,p=$('#bPrev').value;
+  if(!/^\d+$/.test(n)||!msgNorm(d)||!norm(p)){$('#bOut').textContent='FILL ALL 3';return}
+  AU.sfx('compute');const h=blockHash(n,d,p);$('#bOut').textContent=h;
+  A.bhist=[{n:parseInt(n,10),h,d:msgNorm(d),p:norm(p)}].concat((A.bhist||[]).filter(x=>!(x.n===parseInt(n,10)&&x.d===msgNorm(d)&&x.p===norm(p)))).slice(0,12);persist();renderBHist();
+}
+function renderBHist(){const h=A.bhist||[];$('#bHist').innerHTML=h.length?h.map(x=>`<div><b>${esc(x.h)}</b><span>Block ${x.n} · prev ${esc(x.p)} · ${esc(x.d)}</span></div>`).join(''):'<p class="muted">Blocks you hash show up here, so you can compare them with the hashes carved on the tablets.</p>'}
+function renderHist(){const h=A.hist||[];$('#hHist').innerHTML=h.length?h.map(x=>`<div><b>${esc(x.h)}</b><span>${esc(x.t)}</span></div>`).join(''):'<p class="muted">Hashes you make show up here so you can compare them.</p>'}
+function checkSig(){
+  const m=$('#sMsg').value,sg=norm($('#sSig').value),pk=$('#sKey').value,out=$('#sOut');out.className='verdict';
+  if(!msgNorm(m)||!sg||!norm(pk)){out.textContent='Fill in the message, the signature and a public key.';return}
+  if(bySk(pk)){out.classList.add('no');out.textContent='That is a PRIVATE key. Signatures are checked with the signer\'s PUBLIC key (PK-...).';return}
+  const k=byPk(pk);if(!k){out.classList.add('no');out.textContent='No public key like that on the notice board. Check it with your Detective.';return}
+  const ok=sign(k.sk,m)===sg;AU.sfx(ok?'unlock':'buzz');
+  out.classList.add(ok?'ok':'no');
+  out.textContent=(ok?`VALID. This exact message was signed with the private key that matches ${k.pk} (${k.name}).`:`NOT VALID with ${k.pk}. Either a different private key signed it, or the message was changed after signing.`)+`\nMessage hash: ${shortHash(m)}`;
+}
+function keyLock(mode){
+  const t=$('#kIn').value,key=$('#kKey').value,out=$('#kOut');out.className='verdict';
+  if(!t.trim()||!norm(key)){out.textContent='Fill in the text and a key.';return}
+  if(mode==='L'){if(bySk(key)){out.classList.add('no');out.textContent='Lock with the receiver\'s PUBLIC key, not a private key. Private keys must never leave their owner.';return}
+    if(!byPk(key)){out.classList.add('no');out.textContent='No public key like that on the notice board.';return}
+    out.classList.add('ok');out.textContent=seal(key,msgNorm(t));return}
+  const r=unseal(t,key);if(r.err){AU.sfx('buzz');out.classList.add('no');out.textContent=r.err;return}AU.sfx('unlock');
+  out.classList.add('ok');out.textContent='UNLOCKED:\n'+r.text;
+}
+function loadEvidence(){
+  const v=norm($('#evIn').value);let id=null;
+  if(v===norm(LETTER.code))id='letter';
+  if(v===norm(SEALED.code))id='sealed';
+  if(id){AU.sfx('item');if(!A.docs.includes(id)){A.docs.push(id);persist()}$('#evErr').textContent='';$('#evIn').value='';renderDocs()}
+  else $('#evErr').textContent='No evidence matches that code. Check it with your Detective.';
+}
+function renderDocs(){
+  const parts=[];
+  if(A.docs.includes('sealed'))parts.push(`<div class="doc"><h3>${esc(SEALED.title)}</h3><div class="out">${esc(SEALED.cipher)}</div><div class="row" style="margin-top:8px"><button id="toK">Send to Key Lock</button></div></div>`);
+  if(A.docs.includes('letter'))parts.push(`<div class="doc"><h3>${esc(LETTER.title)}</h3><div class="out">${esc(LETTER.cipher)}</div><div class="row" style="margin-top:8px"><button id="toW">Send to Cipher Wheel</button><button id="toC">Send to Letter Counter</button></div></div>`);
+  $('#docs').innerHTML=parts.join('')||'<p class="muted">No documents loaded yet.</p>';
+  const w=$('#toW'),c=$('#toC'),k=$('#toK');
+  if(w)w.onclick=()=>{$('#wIn').value=LETTER.cipher;document.querySelector('[data-t=tWheel]').click()};
+  if(c)c.onclick=()=>{$('#cIn').value=LETTER.cipher;countLetters();document.querySelector('[data-t=tCount]').click()};
+  if(k)k.onclick=()=>{if(!A.lv2){$('#evErr').textContent='Unlock Level 2 first (level code below) to use the Key Lock.';return}$('#kModeU').click();$('#kIn').value=SEALED.cipher;document.querySelector('[data-t=tLock]').click()};
+}
+
+/* ---------- title scene ---------- */
+function drawHero(){
+  const R=(x,y,w,h,c,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${extra}/>`;
+  const rr=(i,k)=>{const n=Math.sin(i*91.7+k*13.3)*43758.5;return n-Math.floor(n)};
+  let o=`<defs>
+   <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050913"/><stop offset=".7" stop-color="#10203a"/><stop offset="1" stop-color="#1a2c48"/></linearGradient>
+   <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a44"/><stop offset="1" stop-color="#061524"/></linearGradient>
+   <linearGradient id="hBeam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".42"/><stop offset=".6" stop-color="#f2c66d" stop-opacity=".12"/><stop offset="1" stop-color="#f2c66d" stop-opacity="0"/></linearGradient>
+   <radialGradient id="hGlow"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".7"/><stop offset=".4" stop-color="#f2c66d" stop-opacity=".22"/><stop offset="1" stop-color="#f2c66d" stop-opacity="0"/></radialGradient>
+   <radialGradient id="hGlowS"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  o+=R(0,0,960,214,'url(#hSky)');
+  for(let i=0;i<46;i++){const x=Math.floor(rr(i,1)*240)*4,y=Math.floor(rr(i,2)*28)*4;o+=R(x,y,2,2,'#c9d2e6',` opacity="${(.3+rr(i,3)*.6).toFixed(2)}"`)}
+  o+=`<circle cx="706" cy="34" r="13" fill="#e9e2cf" opacity=".85" shape-rendering="auto"/><circle cx="712" cy="30" r="11" fill="#08111f" shape-rendering="auto"/>`;
+  // far hills / roofs
+  o+=`<path d="M0 168 L60 150 L120 160 L200 140 L280 156 L360 138 L440 152 L520 142 L600 160 L600 214 L0 214Z" fill="#111c31"/>`;
+  // town
+  const B=[[0,64,64,'f'],[60,48,92,'p'],[104,64,56,'f'],[164,44,106,'p'],[204,76,70,'f'],[276,56,86,'p'],[426,56,62,'f'],[478,48,82,'p'],[522,40,50,'f']];
+  const GY=204,town='#0b1322';
+  B.forEach(([x,w,h,r],i)=>{const y=GY-h;o+=R(x,y,w,h,town);if(r==='p')o+=`<polygon points="${x-4},${y} ${x+w/2},${y-22} ${x+w+4},${y}" fill="${town}" stroke="#24324f" stroke-width="2" stroke-linejoin="bevel"/>`;else o+=R(x,y,w,2,'#24324f')+R(x+w-14,y-14,6,14,town)+R(x+w-14,y-14,6,2,'#24324f');
+    for(let wy=y+10;wy<GY-14;wy+=16)for(let wx=x+8;wx<x+w-10;wx+=14){const lit=rr(i*7+wx,wy)>.62;o+=R(wx,wy,6,8,lit?'#f2c66d':'#1a2438',lit?` opacity="${(.7+rr(wx,wy)*.3).toFixed(2)}"`:'')}});
+  // town hall + clock tower
+  const hall='#121c30',edge='#2c3b5c';o+=R(330,112,96,92,hall)+`<polygon points="326,112 378,92 430,112" fill="${hall}" stroke="${edge}" stroke-width="2"/>`+R(364,52,28,60,hall)+R(364,52,2,60,edge)+R(390,52,2,60,edge)+`<polygon points="360,52 378,26 396,52" fill="${hall}" stroke="${edge}" stroke-width="2"/>`+R(377,18,2,9,edge)+R(330,112,2,92,edge)+R(424,112,2,92,edge);
+  o+=`<circle cx="378" cy="74" r="9" fill="#e9e2cf" opacity=".9" shape-rendering="auto"/>`+R(377,67,2,8,'#14101c')+R(377,73,6,2,'#14101c');
+  for(let wx=342;wx<420;wx+=18)o+=R(wx,140,8,22,rr(wx,1)>.45?'#f2c66d':'#1a2438',' opacity=".85"');
+  o+=R(366,176,24,28,'#1a2438')+R(372,182,12,22,'#f2c66d',' opacity=".35"');
+  // quay
+  o+=R(0,204,600,12,'#1b2436')+R(0,204,600,2,'#2c3850');for(let x=0;x<600;x+=24)o+=R(x+(x%48?12:0),209,1,7,'#111827');
+  // sea
+  o+=R(0,214,960,66,'url(#hSea)');
+  let wv='';for(let row=0;row<5;row++){const y=222+row*12;for(let x=-48;x<1010;x+=48){const off=(row*19)%48;wv+=R(x+off,y,14+row*3,2,'#1f4f78',` opacity="${(.75-row*.1).toFixed(2)}"`)}}
+  o+=`<g class="waves">${wv}</g>`;
+  // reflections
+  for(let k=0;k<7;k++)o+=R(851+(k%2?3:-3),222+k*8,18-k*2,3,'#f2c66d',` opacity="${(.55-k*.06).toFixed(2)}"`);
+  for(let k=0;k<4;k++)o+=R(737,224+k*9,8,2,'#ffd27a',` opacity="${(.45-k*.09).toFixed(2)}"`);
+  for(let k=0;k<3;k++)o+=R(370+k*4,222+k*10,16,2,'#f2c66d',' opacity=".25"');
+  // beam (behind lighthouse)
+  const LX=859,LY=56;
+  o+=`<g class="beamg" style="transform-origin:${LX}px ${LY}px"><polygon points="${LX},${LY-3} ${LX-760},${LY-70} ${LX-760},${LY+70} ${LX},${LY+3}" fill="url(#hBeam)" shape-rendering="auto"/></g>`;
+  // pier
+  o+=R(560,198,232,8,'#4e3624')+R(560,198,232,2,'#6e4b2c');for(let x=564;x<792;x+=12)o+=R(x,200,1,6,'#2a1c12');
+  for(let x=570;x<792;x+=36)o+=R(x,206,6,34,'#2a1c12');
+  // pier lamp
+  o+=R(739,150,4,48,'#0b0f18')+R(733,140,16,12,'#0b0f18')+R(736,143,10,7,'#ffd27a')+`<circle class="lampglow" cx="741" cy="146" r="42" fill="url(#hGlowS)" shape-rendering="auto"/>`;
+  // lighthouse rock + tower
+  o+=`<polygon points="806,232 818,206 840,198 884,198 902,210 914,234" fill="#141a26"/>`+R(818,204,90,4,'#1f2736');
+  const top=72,base=200;for(let y=top,k=0;y<base;y+=16,k++){const t=(y-top)/(base-top),w=Math.round(24+t*18),x=LX-Math.round(w/2);o+=R(x,y,w,16,k%2?'#c0412e':'#e9e2cf')}
+  o+=R(LX-12,base-14,24,14,'#e9e2cf')+R(LX-4,base-16,8,16,'#14101c');
+  o+=R(LX-22,64,44,6,'#14101c')+R(LX-20,62,40,2,'#3a3f4a')+R(LX-13,44,26,20,'#14101c')+R(LX-10,46,20,16,'#ffe7a3')+`<polygon points="${LX-16},44 ${LX},30 ${LX+16},44" fill="#14101c"/>`;
+  o+=`<circle class="lampglow" cx="${LX}" cy="${LY}" r="70" fill="url(#hGlow)" shape-rendering="auto"/>`;
+  // detective on the pier, looking out at the lighthouse
+  const rows=SPR.left,P=Object.assign({},PAL);let det='';const DX=652,DY=150,S=3;
+  rows.forEach((row,y)=>{row=row.padEnd(16,' ');for(let x=0;x<16;x++){const ch=row[x];if(ch===' '||!P[ch])continue;det+=R(DX+(15-x)*S,DY+y*S,S,S,P[ch])}});
+  o+=`<g style="filter:brightness(.72)">${det}</g>`+R(DX+6,198,36,2,'#000',' opacity=".35"');
+  o+=R(DX+36,DY+30,3,8,'#14101c')+R(DX+34,DY+38,7,8,'#14101c')+R(DX+35,DY+39,5,6,'#ffd27a');
+  o+=`<circle class="lampglow" cx="${DX+37}" cy="${DY+42}" r="20" fill="url(#hGlowS)" shape-rendering="auto"/>`;
+  // drifting fog
+  o+=`<g class="fog" opacity=".09" shape-rendering="auto"><ellipse cx="0" cy="190" rx="220" ry="16" fill="#c9d2e6"/><ellipse cx="-420" cy="120" rx="180" ry="12" fill="#c9d2e6"/></g>`;
+  $('#heroSvg').innerHTML=o;
+}
+drawHero();
+
+if(save&&save.auto&&save.role){delete save.auto;persist();startRole(save.role)}else showTitle();
+}
+</script>
+</body>
+</html>
